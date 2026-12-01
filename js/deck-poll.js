@@ -55,6 +55,43 @@ export async function setup({ sid, adminKey, pollSlides, onChange }) {
     parts.set(slide, p);
   }
 
+  // data-join を付けた要素に、参加用の QR・コード・アドレスを入れる（表紙などに置ける）
+  document.querySelectorAll('[data-join]').forEach((box) => {
+    const qr = el('div', { class: 'join-qr' });
+    renderQr(qr, url);
+    box.replaceChildren(
+      el('p', { class: 'join-lead', text: box.dataset.join || 'スマートフォンで読み取ってお待ちください' }),
+      qr,
+      el('p', { class: 'join-code' }, 'コード ', el('b', { text: sid })),
+      el('p', { class: 'join-url', text: url.replace(/^https?:\/\//, '') }));
+    box.classList.add('join-ready');
+  });
+
+  /**
+   * 選択肢が多い・質問文が長いときに、図が枠からはみ出さないように詰める。
+   * 選択肢の文字はなるべく大きく保ちたいので、次の順に試して、収まったところで止める:
+   *   1) 質問文を小さくする（85% → 72%）  2) 行間と棒の太さを詰める  3) 最後に選択肢の文字を小さくする
+   */
+  const FIT_STEPS = [
+    { q: 1, tight: false, c: 1 }, { q: 0.85, tight: false, c: 1 }, { q: 0.72, tight: false, c: 1 },
+    { q: 0.72, tight: true, c: 1 },
+    ...[0.93, 0.87, 0.8, 0.74, 0.68, 0.62, 0.56, 0.5].map((c) => ({ q: 0.72, tight: true, c })),
+  ];
+  function fit(slide, p) {
+    const baseQ = slide.hasAttribute('data-comparing') ? 40 : 56;
+    slide.classList.add('fitting'); // 測っているあいだは文字サイズの変化を即時にする
+    for (const step of FIT_STEPS) {
+      p.question.style.fontSize = step.q === 1 ? '' : baseQ * step.q + 'px';
+      p.question.style.marginBottom = step.q === 1 ? '' : '14px';
+      p.chart.classList.toggle('tight', step.tight);
+      p.chart.style.fontSize = step.c === 1 ? '' : 30 * step.c + 'px';
+      const content = p.chart.firstElementChild;
+      if (!content || content.offsetHeight <= p.chart.clientHeight) break;
+    }
+    void slide.offsetWidth;
+    slide.classList.remove('fitting');
+  }
+
   await new Promise((resolve, reject) => {
     onSnapshot(doc(db, 'sessions', sid), (snap) => {
       session = snap.exists() ? snap.data() : null;
@@ -214,6 +251,7 @@ export async function setup({ sid, adminKey, pollSlides, onChange }) {
     } else {
       renderResults(p.chart, q.options, result, { type: 'bar', correct: session.revealed?.[q.id] || null });
     }
+    fit(current, p);
   }
 
   return {

@@ -1,6 +1,6 @@
 // 参加者（聴衆）画面: QR コードから開き、質問に回答する
 import {
-  init, params, $, el, safeGet, safeSet, renderResults, isCorrect,
+  init, params, $, el, safeGet, safeSet, renderResults, isCorrect, sortedQuestions,
   doc, setDoc, onSnapshot,
 } from './common.js';
 
@@ -34,6 +34,7 @@ async function start() {
   let session = null;
   let renderedKey = null; // 同じ状態での再描画（選択中の項目が消える）を防ぐ
   const memoryVotes = {}; // localStorage が使えない環境用
+  const pending = {}; // 受付前に選んでおいた選択肢（まだ送信していない）
 
   const voteKey = (qid) => `vote_${sid}_${qid}_${session.rounds?.[qid] || 0}`;
   /** 自分の回答（選択肢番号の配列）。未回答なら null */
@@ -65,24 +66,39 @@ async function start() {
     const qid = session.activeQid;
     const q = qid && session.questions?.[qid];
     const phase = q ? session.phase : 'idle';
+    // 受付前: これから聞く最初の質問を先に見せる（選べるが、送信はできない）
+    const next = phase === 'idle' && session.previewNext !== false
+      ? sortedQuestions(session).find((x) => !session.results?.[x.id]) : null;
     const key = JSON.stringify([qid, phase, q, session.rounds?.[qid], session.results?.[qid],
-      session.revealed?.[qid], session.audienceResults]);
+      session.revealed?.[qid], session.audienceResults, next]);
     if (key === renderedKey) return;
     renderedKey = key;
 
     if (phase === 'open') return renderOpen(qid, q);
     if (phase === 'closed') return renderClosed(qid, q);
+    if (next) return renderOpen(next.id, session.questions[next.id], { preview: true });
     view.replaceChildren(
       el('h1', { text: 'まもなく質問が表示されます' }),
       el('p', { class: 'muted', text: 'このままお待ちください。画面は自動で切り替わります。' }),
     );
   }
 
-  function renderOpen(qid, q) {
+  function renderOpen(qid, q, { preview = false } = {}) {
     const mine = myVote(qid);
+    // 受付前に選んでおいた内容があれば引き継ぐ（番号が選択肢の範囲内のものだけ）
+    const picked = mine || (pending[qid] || []).filter((i) => i < q.options.length);
     const sentText = '✓ 回答を送信しました（締切まで変更できます）';
     const status = el('p', { class: 'status ok', role: 'status', text: mine ? sentText : '' });
     const button = el('button', { class: 'primary big', text: mine ? '回答を変更する' : '送信', disabled: true });
+    if (preview) {
+      button.textContent = 'まだ送信できません';
+      status.className = 'status wait';
+      status.textContent = '演者の合図があると、送信できるようになります。選んでお待ちください。';
+    } else if (!mine && picked.length) {
+      button.disabled = false;
+      status.className = 'status wait';
+      status.textContent = '受付が始まりました。「送信」を押してください。';
+    }
     const selected = () => [...form.querySelectorAll('input[name="choice"]:checked')].map((i) => Number(i.value));
     const exclusive = q.multi ? (q.exclusive || []) : [];
     const form = el('form', {
@@ -95,12 +111,13 @@ async function start() {
             if (i !== picked && (exclusive.includes(picked) || exclusive.includes(i))) input.checked = false;
           });
         }
-        button.disabled = selected().length === 0;
+        if (!mine) pending[qid] = selected();
+        button.disabled = preview || selected().length === 0;
       },
       onsubmit: async (e) => {
         e.preventDefault();
         const choices = selected();
-        if (!choices.length) return;
+        if (preview || !choices.length) return;
         button.disabled = true;
         status.className = 'status';
         status.textContent = '送信中…';
@@ -122,7 +139,7 @@ async function start() {
     },
     el('div', { class: 'choices' }, q.options.map((text, i) =>
       el('label', { class: 'choice' },
-        el('input', { type: q.multi ? 'checkbox' : 'radio', name: 'choice', value: String(i), checked: !!mine && mine.includes(i) }),
+        el('input', { type: q.multi ? 'checkbox' : 'radio', name: 'choice', value: String(i), checked: picked.includes(i) }),
         el('span', {}, text, exclusive.includes(i) && el('span', { class: 'excl-note', text: '（他と同時には選べません）' }))))),
     button, status);
     view.replaceChildren(

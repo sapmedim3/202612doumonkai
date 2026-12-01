@@ -101,6 +101,7 @@ label.check input { margin-top: .4em; }
 .status { font-weight: 600; margin: 10px 0 0; }
 .status.ok { color: var(--ok); }
 .status.err { color: var(--danger); }
+.status.wait { color: var(--accent); }
 
 /* ---------- グラフ ---------- */
 .bars { display: grid; gap: .9em; }

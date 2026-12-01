@@ -68,6 +68,7 @@ async function createSession(title) {
     phase: 'idle',
     hideWhileOpen: false,
     audienceResults: true,
+    previewNext: true,
     results: {},
     rounds: {},
     revealed: {},
@@ -109,6 +110,7 @@ async function runSession() {
   const cancelEdit = el('button', { type: 'button', text: 'キャンセル', hidden: true, onclick: () => setEditing(null) });
   const hideWhileOpen = el('input', { type: 'checkbox', onchange: (e) => updateDoc(sessionRef, { hideWhileOpen: e.target.checked }) });
   const audienceResults = el('input', { type: 'checkbox', onchange: (e) => updateDoc(sessionRef, { audienceResults: e.target.checked }) });
+  const previewNext = el('input', { type: 'checkbox', onchange: (e) => updateDoc(sessionRef, { previewNext: e.target.checked }) });
   const deckFile = el('input', { type: 'text', value: safeGet('deckFile') || 'deck.html', style: 'width:14em;display:inline-block;padding:6px 8px', 'aria-label': 'スライドのファイル名' });
   const joinQr = el('div', { class: 'qr-small' });
   const adminQr = el('div', { class: 'qr-small' });
@@ -157,7 +159,8 @@ async function runSession() {
         adminQr,
         el('p', { class: 'url-box', text: fullAdminUrl })),
       el('label', { class: 'check' }, hideWhileOpen, '回答受付中は投影画面の結果を隠す（締切後に表示。他の人の回答に引きずられるのを防ぎます）'),
-      el('label', { class: 'check' }, audienceResults, '締切後、参加者のスマートフォンにも結果を表示する')),
+      el('label', { class: 'check' }, audienceResults, '締切後、参加者のスマートフォンにも結果を表示する'),
+      el('label', { class: 'check' }, previewNext, '受付を始める前から、最初の質問を参加者のスマートフォンに見せる（選べるが、受付開始まで送信はできない）')),
     listEl,
     el('div', { class: 'card' },
       formTitle,
@@ -188,6 +191,7 @@ async function runSession() {
     document.title = session.title + ' - 管理画面';
     hideWhileOpen.checked = !!session.hideWhileOpen;
     audienceResults.checked = session.audienceResults !== false;
+    previewNext.checked = session.previewNext !== false;
     if (session.activeQid !== watchedQid) watchVotes(session.activeQid);
     renderList();
   });
