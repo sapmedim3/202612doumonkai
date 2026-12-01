@@ -1,0 +1,82 @@
+rules_version = '2';
+
+// ライブ投票アプリ用 Firestore セキュリティルール
+// Firebase コンソール → Firestore Database →「ルール」タブに全文を貼り付けて「公開」してください。
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // 管理キーを提示して登録済みの端末だけが管理者
+    function isAdmin(sid) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/sessions/$(sid)/admins/$(request.auth.uid));
+    }
+
+    // 管理キーの保管場所。作成は一度きり。読み出し・変更は誰にもできない（削除は管理者のみ）。
+    match /secrets/{sid} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['key'])
+        && request.resource.data.key is string
+        && request.resource.data.key.size() >= 16;
+      allow get, list, update: if false;
+      allow delete: if isAdmin(sid);
+    }
+
+    match /sessions/{sid} {
+      // セッションコードを知っている人だけが読める（一覧取得は不可）
+      allow get: if signedIn();
+      allow create, update, delete: if isAdmin(sid);
+
+      // 正しい管理キーを提示した端末を管理者として登録
+      match /admins/{uid} {
+        allow get: if signedIn() && request.auth.uid == uid;
+        allow create: if signedIn()
+          && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['key'])
+          && request.resource.data.key
+             == get(/databases/$(database)/documents/secrets/$(sid)).data.key;
+        // セッション削除時の後片付け用
+        allow list, delete: if isAdmin(sid);
+      }
+
+      // 正解データなど、管理者だけが読み書きできる領域
+      match /private/{docId} {
+        allow read, write: if isAdmin(sid);
+      }
+
+      // 投票: 1 端末 1 質問につき 1 票（受付中は上書き＝変更可）
+      match /votes/{voteId} {
+        function session() {
+          return get(/databases/$(database)/documents/sessions/$(sid)).data;
+        }
+        function question() {
+          return session().questions[request.resource.data.qid];
+        }
+        allow read: if signedIn();
+        allow create, update: if signedIn()
+          && request.resource.data.keys().hasOnly(['qid', 'uid', 'choices'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.qid is string
+          && voteId == request.resource.data.qid + '_' + request.auth.uid
+          && session().phase == 'open'
+          && session().activeQid == request.resource.data.qid
+          && request.resource.data.choices is list
+          && request.resource.data.choices.size() >= 1
+          // 重複なし
+          && request.resource.data.choices.size() == request.resource.data.choices.toSet().size()
+          // すべて 0 以上・選択肢数未満の整数（選択肢は最大 8 個）
+          && request.resource.data.choices.toSet().hasOnly(
+               [0, 1, 2, 3, 4, 5, 6, 7][0:question().options.size()])
+          // 排他の選択肢（「該当なし」など）は他の選択肢と同時に選べない
+          && (request.resource.data.choices.size() == 1
+              || !request.resource.data.choices.hasAny(question().get('exclusive', [])))
+          // 単一選択の質問では 1 つだけ
+          && (question().get('multi', false) == true || request.resource.data.choices.size() == 1);
+        allow delete: if isAdmin(sid);
+      }
+    }
+  }
+}

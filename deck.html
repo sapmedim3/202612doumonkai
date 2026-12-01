@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>スライド（サンプル）</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/deck.css">
+</head>
+<body class="deck">
+<!--
+  見た目と動きを確かめるためのサンプル。数字はすべて架空。書き方は DECK_GUIDE.md を参照。
+-->
+<div class="stage">
+
+  <section class="slide title" data-break>
+    <p class="kicker rise">SAMPLE DECK</p>
+    <h1 class="rise" style="--d:1">スライドと投票を、<br>ひとつの画面で。</h1>
+    <div class="rule"></div>
+    <p class="lead rise" style="--d:3">画面を切り替えずに、会場の答えをその場で映す</p>
+    <p class="meta rise" style="--d:4">Enter・→・クリックで進みます　／　F で全画面</p>
+  </section>
+
+  <!-- 合図 1 回で、数字が左へ移り、図が現れ、値が変わっていく（段 1→4 は自動再生） -->
+  <section class="slide" data-break data-auto="1-4" data-auto-ms="1500">
+    <p class="kicker rise">続きの話は、同じ画面のまま</p>
+    <h2 class="rise" style="--d:1">合図ひとつで、流れるように</h2>
+    <div class="scene">
+      <div class="hero" data-at="0">
+        <p class="big-number"><span data-morph="num">12<small>%</small></span></p>
+        <p class="lead"><span data-morph="cap">はじめは、少数だった</span></p>
+      </div>
+      <div class="split" data-at="1-">
+        <div>
+          <p class="big-number"><span data-morph="num"><span data-values="12,12,48,72,72">12</span><small>%</small></span></p>
+          <div class="swap lead">
+            <p data-at="1"><span data-morph="cap">はじめは、少数だった</span></p>
+            <p data-at="2">数年で、半数に近づいた</p>
+            <p data-at="3-">いまは、<em>多数派</em>になった</p>
+          </div>
+        </div>
+        <div class="fig" data-at="1-" style="--delay:.55s" data-cam="none|none|none|none|scale(1.35) translate(-9%, 6%)">
+          <div class="fig-row hot" data-hl="4"><span>項目 A</span><div class="fig-bar"><i data-v="0%,12%,48%,72%,72%"></i></div><span><span data-values="12,12,48,72,72">12</span>%</span></div>
+          <div class="fig-row"><span>項目 B</span><div class="fig-bar"><i data-v="0%,40%,44%,48%,48%"></i></div><span><span data-values="40,40,44,48,48">40</span>%</span></div>
+          <div class="fig-row"><span>項目 C</span><div class="fig-bar"><i data-v="0%,55%,42%,31%,31%"></i></div><span><span data-values="55,55,42,31,31">55</span>%</span></div>
+          <p class="note">サンプル表示用の架空の数値です</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 見出しと一覧はそのまま、注目する場所だけが移っていく -->
+  <section class="slide">
+    <p class="kicker rise">進め方</p>
+    <h2 class="rise" style="--d:1">同じキーで、すべて進む</h2>
+    <ol class="list focus rise" style="--d:2">
+      <li data-hl="1"><span>話を進める<small>文章や図が、その場で入れ替わります</small></span></li>
+      <li data-hl="2"><span>投票を始めて、締め切る<small>投票の場面では、同じキーが受付開始・締切になります</small></span></li>
+      <li data-hl="3"><span>結果と正解を見せる<small>グラフはその場で伸び、正解を後から示せます</small></span></li>
+    </ol>
+  </section>
+
+  <section class="slide statement" data-break>
+    <p class="kicker rise">まず、聞いてみる</p>
+    <h2 class="rise" style="--d:1">話す前に、<span class="hl-mark" data-hl="1-">会場がどう考えているか</span>を知る。</h2>
+  </section>
+
+  <section class="slide poll" data-poll="1">
+    <div class="poll-body"></div>
+  </section>
+
+  <section class="slide poll" data-poll="2">
+    <div class="poll-body"></div>
+  </section>
+
+  <section class="slide title" data-break>
+    <p class="kicker rise">END</p>
+    <h1 class="rise" style="--d:1">ご清聴ありがとう<br>ございました</h1>
+    <div class="rule"></div>
+    <p class="lead rise" style="--d:3">ここに連絡先や参考文献を入れられます</p>
+  </section>
+
+  <div class="deck-progress"><i></i></div>
+  <div class="deck-hint"></div>
+  <div class="deck-page"></div>
+</div>
+<script src="js/vendor/qrcode.js"></script>
+<script type="module" src="js/deck.js"></script>
+</body>
+</html>

@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>臨床医がAIと作る診療データベース ― 生成AIの現在地と実践</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/deck.css">
+<style>
+/* このスライドだけの見た目。共有の css/deck.css は変えない */
+.note { margin-top: auto; padding-top: 18px; }
+.accent { color: var(--accent); }
+.body { font-size: 40px; line-height: 1.6; }
+.body-ink { font-size: 40px; color: var(--ink); line-height: 1.6; }
+.say { font-family: var(--mincho); font-size: 76px; line-height: 1.4; font-weight: 600; text-wrap: balance; }
+.gap { margin-top: 44px; }
+.list small { font-size: 28px; }
+.list.thm { margin-top: 30px; }
+.list.thm li { padding-top: 26px; padding-bottom: 26px; }
+.list.thm li > span { font-family: var(--mincho); font-size: 50px; font-weight: 600; line-height: 1.35; }
+.list.thm small { font-family: var(--gothic); font-weight: 400; font-size: 30px; margin-top: 8px; }
+
+/* 時間の線（場面1・場面8） */
+.tl { position: relative; height: 300px; margin-top: 50px; }
+.tl::before { content: ""; position: absolute; left: 0; right: 0; top: 118px; height: 2px; background: var(--ink); }
+.tl-p { position: absolute; top: 0; line-height: 1.3; }
+.tl-p b { display: block; font-family: var(--mincho); font-size: 60px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tl-p::after { content: ""; position: absolute; left: 0; top: 108px; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); }
+.tl-p span { display: block; margin-top: 62px; font-size: 32px; white-space: nowrap; }
+.tl-p small { display: block; font-size: 22px; color: var(--soft); white-space: nowrap; }
+.tl-p.ai b, .tl-p.ai span { color: var(--accent); }
+.tl-p.ai::after { background: var(--accent); }
+.tl-p[data-at] { transform: none; }
+.tl.low { height: 218px; margin-top: 14px; flex-shrink: 0; }
+/* 年表の下の帯（病院の中の変化）。左が薄く、右へ濃くなる＝少しずつ広がった */
+.bands { display: grid; gap: 8px; flex-shrink: 0; }
+.band { margin-left: var(--from); }
+.band p { font-size: 28px; line-height: 1.3; white-space: nowrap; }
+.band p small { font-size: 24px; color: var(--soft); margin-left: 14px; }
+.band i { display: block; height: 12px; margin-top: 6px; background: linear-gradient(90deg, var(--track), var(--ink) var(--full, 60%)); }
+/* 最後の年表：合図で過去を左へ詰める */
+.tl.mv .tl-p { left: var(--v); transition: left 1.4s cubic-bezier(.6, 0, .2, 1), opacity .6s ease; }
+.tl.mv .tl-p[data-at] { left: 76%; transition: opacity .7s ease; }
+.tl.mv .tl-p[data-at].shown { transition-delay: 1.7s; }
+.emr { list-style: none; margin: 0; padding: 0; }
+.emr li { font-size: 36px; line-height: 1.4; padding: 10px 0; border-bottom: 1px solid var(--line); }
+
+/* 2022年 → いま */
+.era { font-family: var(--mincho); font-size: 150px; line-height: 1.1; font-weight: 600; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 90px; align-items: start; }
+.cols h3 { font-family: var(--mincho); font-size: 40px; margin: 0 0 18px; padding-bottom: 14px; border-bottom: 2px solid var(--ink); font-weight: 600; }
+.cols ul { list-style: none; margin: 0; padding: 0; }
+.cols li { font-size: 36px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.cols > div { transition: opacity .5s ease; }
+.cols li .sub { display: block; font-size: 28px; color: var(--soft); }
+
+/* 場面2：3つのAIを1本の線に置く */
+.ax { position: relative; height: 290px; margin-top: 6px; }
+.ax-line { position: absolute; left: 0; right: 0; top: 170px; height: 2px; background: var(--ink); }
+.ax-end { position: absolute; top: 196px; font-size: 28px; color: var(--soft); }
+.ax-end.r { right: 0; }
+.dots { position: absolute; inset: 0; }
+.dots > .dot {
+  position: absolute; left: var(--v); top: -14px; transform: translateX(-50%);
+  font-family: var(--mincho); font-size: 54px; font-weight: 600; line-height: 1.2; white-space: nowrap; text-align: center;
+  transition: opacity .5s ease, left 1.4s cubic-bezier(.6, 0, .2, 1);
+}
+.dot::after { content: ""; display: block; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); margin: 23px auto 0; }
+.dot.hl::after { background: var(--accent); }
+.dots.focus:has(> .hl) > :not(.hl) { opacity: .13; }
+/* 各社のアイコン（公式サイトのものを、加工せずに使う） */
+.dot .ico { display: block; width: 72px; height: 72px; margin: 0 auto 12px; }
+.nw { white-space: nowrap; }
+.ico-in { height: 1.15em; width: auto; vertical-align: -.22em; margin-right: .3em; }
+
+/* 矢印でつなぐ流れ */
+.flow { display: flex; align-items: center; gap: 36px; font-family: var(--mincho); font-size: 56px; font-weight: 600; flex-wrap: wrap; }
+.flow i { font-style: normal; color: var(--accent); }
+.flow.sm { font-size: 44px; line-height: 1.35; }
+.flow small { font-family: var(--gothic); font-size: 28px; font-weight: 400; color: var(--soft); margin-left: 12px; }
+.ask { font-family: var(--mincho); font-size: 50px; font-weight: 600; line-height: 1.4; margin-bottom: 26px; }
+
+/* 場面3：質問と答えの模式図 */
+.qa { display: grid; grid-template-columns: 1fr 1fr; gap: 70px; align-items: start; }
+.qa .box { border-top: 2px solid var(--ink); padding-top: 20px; }
+.qa .lab { font-size: 24px; letter-spacing: .18em; color: var(--soft); margin-bottom: 10px; }
+.qa .q { font-family: var(--mincho); font-size: 46px; line-height: 1.45; font-weight: 600; }
+.ln { height: 16px; background: var(--track); margin: 18px 0; }
+.ln.s { width: 62%; }
+.cite { display: inline-block; font-size: 28px; line-height: 1; padding: 8px 14px; border: 2px solid var(--ink); margin-right: 10px; transition: background .5s, color .5s, border-color .5s; }
+.cite.hl { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+
+/* 場面3：Gemini Notebook の画面 */
+.nb { display: grid; grid-template-columns: 1fr 690px; gap: 60px; align-items: start; }
+.nb .box { border-top: 2px solid var(--ink); padding-top: 20px; }
+.nb .lab { font-size: 24px; letter-spacing: .18em; color: var(--soft); margin-bottom: 10px; }
+.nb .q { font-family: var(--mincho); font-size: 46px; line-height: 1.45; font-weight: 600; }
+.shot { overflow: hidden; border: 1px solid var(--line); line-height: 0; align-items: start; transition: border-color .5s ease; }
+.slide[data-step="0"] .shot { border-color: transparent; }
+.shot > [data-at] { transform: none; }
+.shot img { display: block; width: 100%; height: auto; }
+/* 「ここを押す」の目印。段2のあいだだけ出る。押しても、Enter でも、次の段へ進む */
+.shot > [data-at] { position: relative; }
+.press { position: absolute; left: 50.4%; top: 49.3%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border: 4px solid var(--accent); border-radius: 50%; opacity: 0; transition: opacity .4s ease; cursor: pointer; }
+.slide[data-step="2"] .press { opacity: 1; transition-delay: 1.3s; }
+
+/* 場面5：間違いの例 */
+.pair { display: flex; align-items: baseline; gap: 44px; font-family: var(--mincho); font-size: 124px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+.pair i { font-style: normal; font-size: 80px; color: var(--soft); }
+.cap { font-size: 30px; color: var(--soft); margin-bottom: 8px; }
+.chips { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 30px; }
+.chips span { font-size: 32px; line-height: 1; padding: 12px 18px; border: 2px solid var(--ink); }
+
+/* 場面6：一覧 */
+.four { display: grid; grid-template-columns: repeat(4, 1fr); gap: 44px; }
+.four h3 { font-family: var(--mincho); font-size: 38px; margin: 0 0 8px; padding-bottom: 14px; border-bottom: 2px solid var(--ink); font-weight: 600; }
+.four ul { list-style: none; margin: 0; padding: 0; }
+.four li { font-size: 29px; padding: 12px 0; border-bottom: 1px solid var(--line); line-height: 1.45; }
+
+/* 場面7：3つの言葉 */
+.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 60px; }
+.three b { display: block; font-family: var(--mincho); font-size: 84px; font-weight: 600; line-height: 1.3; }
+.three span { font-size: 30px; color: var(--soft); }
+</style>
+</head>
+<body class="deck">
+<!--
+  同門会カンファレンス（2026-12-05）のスライド。書き方は DECK_GUIDE.md を参照。
+  投票は Q1 と Q2（同じ質問を、最初と最後に聞く。Q2 で Q1 と比べる）。
+-->
+<div class="stage">
+
+  <!-- ===== 場面0　題名と、冒頭の一言 ===== -->
+  <section class="slide title" data-break>
+    <p class="kicker rise">同門会カンファレンス　2026.12.5　　AIと医療DX</p>
+    <h1 class="rise" style="--d:1">臨床医がAIと作る<br>診療データベース</h1>
+    <div class="rule"></div>
+    <div class="swap">
+      <p class="lead" data-at="0">生成AIの現在地と実践</p>
+      <p class="body-ink" data-at="1-">今日の中心は<em>生成AI全体の話</em>。<br>データベースはその実例の一つ。</p>
+    </div>
+    <p class="meta rise" style="--d:4">札幌医科大学　呼吸器・アレルギー内科　　田中 悠祐</p>
+  </section>
+
+  <!-- 投票 Q1 -->
+  <section class="slide poll" data-poll="1">
+    <div class="poll-body"></div>
+  </section>
+
+  <section class="slide statement">
+    <p class="kicker rise">種明かし</p>
+    <h2 class="rise" style="--d:1">この投票の画面も<br>AIが作ったもの。</h2>
+    <p class="body-ink gap step">かかったのは<em>1時間ほど</em>。</p>
+    <p class="body-ink step">AIが作業しているあいだ<br>私はこのスライドづくり。</p>
+  </section>
+
+  <!-- ===== 場面1　AIの移り変わり ===== -->
+  <section class="slide" data-break>
+    <p class="kicker rise">はじめに</p>
+    <h2 class="rise" style="--d:1">これまでに経験した大きな変化</h2>
+    <div class="tl low focus">
+      <div class="tl-p" style="left:4%"><b>1995</b><span>パソコン</span><small>Windows 95</small></div>
+      <div class="tl-p" data-at="1-" style="left:20%"><b>1999</b><span>携帯電話</span><small>iモード</small></div>
+      <div class="tl-p" data-at="2-" style="left:48%"><b>2008</b><span>スマートフォン</span><small>iPhone 3G</small></div>
+      <div class="tl-p ai" data-at="4-" data-hl="4-" style="left:86%"><b>2022</b><span>生成AI</span><small>ChatGPT</small></div>
+    </div>
+    <div class="bands" data-at="3-">
+      <div class="band" style="--from:0%; --full:48%"><p>オーダリングシステム<small>1980年代に大学病院などから</small></p><i></i></div>
+      <div class="band" style="--from:20%; --full:85%"><p>電子カルテ<small>1999年に電子保存が可能に。一般病院の導入：2011年 22％ → 2023年 66％</small></p><i></i></div>
+    </div>
+    <p class="body-ink" data-at="4-" style="--delay:.5s; margin-top:16px">これらに匹敵するか、<em>それ以上の変化</em>。</p>
+    <p class="note" data-at="3-">電子カルテの導入割合：厚生労働省「電子カルテシステム等の普及状況の推移」（医療施設調査）</p>
+  </section>
+
+  <section class="slide">
+    <p class="kicker rise">生成AIの現在地</p>
+    <h2 class="rise" style="--d:1">答えるAIから作業するAIへ</h2>
+    <div class="swap">
+      <div data-at="0">
+        <p class="era">2022年</p>
+        <p class="body-ink">会話ができる。ただし誤りも多い（ハルシネーションなど）。</p>
+      </div>
+      <div data-at="1-">
+        <p class="era accent">いま</p>
+        <p class="body-ink">調べる。資料を読む。<em>道具を作る</em>。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <p class="kicker rise">生成AIの現在地</p>
+    <h2 class="rise" style="--d:1">できること、まだ任せられないこと</h2>
+    <div class="cols focus rise" style="--d:2">
+      <div data-hl="0">
+        <h3>できること</h3>
+        <ul>
+          <li>文章の要約と下書き</li>
+          <li>文献の下調べ</li>
+          <li>プログラムを書く</li>
+        </ul>
+      </div>
+      <div data-at="1-" data-hl="1">
+        <h3>まだ任せられないこと</h3>
+        <ul>
+          <li>誤りを自分で見抜くこと</li>
+          <li>最終の医学的な判断</li>
+          <li>責任を負うこと</li>
+        </ul>
+      </div>
+    </div>
+    <p class="body-ink gap" data-at="2-">だから<em>根拠に戻れる使い方</em>を選ぶ。</p>
+  </section>
+
+  <!-- ===== 場面2　どれを使えばいいのか ===== -->
+  <section class="slide" data-break>
+    <p class="kicker rise">一番よく聞かれること</p>
+    <h2 class="rise" style="--d:1">結局、どれを使えばいいのか</h2>
+    <div class="ax" data-at="1-">
+      <div class="ax-line"></div>
+      <span class="ax-end">細かく、深く</span>
+      <span class="ax-end r">広く、人らしく</span>
+      <div class="dots focus">
+        <div class="dot" data-hl="2" data-v="12%,12%,12%,12%,12%,12%,27%,27%"><img class="ico" src="img/icon_chatgpt.png" alt="">ChatGPT</div>
+        <div class="dot" data-hl="4" data-v="50%,50%,50%,50%,50%,50%,49%,49%"><img class="ico" src="img/icon_claude.png" alt="">Claude</div>
+        <div class="dot" data-hl="3" data-v="88%,88%,88%,88%,88%,88%,70%,70%"><img class="ico" src="img/icon_gemini.png" alt="">Gemini</div>
+      </div>
+    </div>
+    <div class="swap gap">
+      <p class="body" data-at="1" style="color:var(--soft)">私が使ってきた印象</p>
+      <p class="body-ink" data-at="2">ChatGPT　―　論理的。深く、細かく詰める。細かすぎることも。</p>
+      <p class="body-ink" data-at="3">Gemini　―　日本語が自然。こちらに合わせがち（忖度）。やや浅め。</p>
+      <p class="body-ink" data-at="4">Claude　―　その中間。</p>
+      <p class="body-ink" data-at="5">これまで：まず Claude で作り、ChatGPT に批判してもらう。</p>
+      <p class="body-ink" data-at="6">この秋、各社が新しいモデルを発表。<em>差は縮まった</em>。</p>
+      <p class="body-ink" data-at="7">いま：同じ質問を3つに聞き、まとめて、互いに見直させる。</p>
+    </div>
+    <p class="note">個人の感想</p>
+  </section>
+
+  <section class="slide statement">
+    <h2 class="rise accent">まずはどれか一つ。</h2>
+  </section>
+
+  <!-- ===== 場面3　調べる ===== -->
+  <section class="slide" data-break>
+    <p class="kicker rise">私の使い方　1</p>
+    <h2 class="rise" style="--d:1">調べる</h2>
+    <p class="body-ink rise" style="--d:2">AIに文献を広く深く調べさせる。</p>
+    <div class="cols gap">
+      <div class="step"><h3>すでに分かっていること</h3></div>
+      <div class="step"><h3 class="accent" style="border-color:var(--accent)">まだ分かっていないこと</h3></div>
+    </div>
+    <p class="body-ink gap step">読むべき論文を選びやすくなり、<em>やるべきことがはっきりする</em>。</p>
+  </section>
+
+  <section class="slide">
+    <p class="kicker rise">私の使い方　1　　調べる　―　<span class="nw"><img class="ico-in" src="img/icon_notebook.png" alt="">Gemini Notebook</span></p>
+    <h2 class="rise" style="--d:1">ガイドラインを入れて日本語で質問する</h2>
+    <div class="nb">
+      <div>
+        <div class="box rise" style="--d:2">
+          <p class="lab">質問</p>
+          <p class="q">UIPパターンと<br>probable UIP の違いは？</p>
+        </div>
+        <div class="swap gap">
+          <p class="body-ink" data-at="1">入れた資料だけを元に答える。</p>
+          <p class="body-ink" data-at="2">答えには<em>番号</em>が付いている。</p>
+          <p class="body-ink" data-at="3">番号を押すと<br><em>ガイドラインの元の文章</em>が開く。</p>
+          <p class="body-ink" data-at="4-">医学的な知識の確認には<br><span class="nw"><img class="ico-in" src="img/icon_openevidence.png" alt="">OpenEvidence</span> も。<br>出典付き。英語の文献が中心。</p>
+        </div>
+      </div>
+      <div class="shot swap">
+        <div data-at="1-2"><img src="img/notebooklm_answer.png" alt="Gemini Notebook の答えの画面" data-cam="none|none|scale(2.2) translate(-1%, 22%)|none|none"><span class="press"></span></div>
+        <div data-at="3-"><img src="img/notebooklm_source.png" alt="番号を押して元の文章が開いた画面"></div>
+      </div>
+    </div>
+    <p class="note">Gemini Notebook の実際の画面。入れた資料：Raghu G, et al. Am J Respir Crit Care Med 2018;198:e44 ほか</p>
+  </section>
+
+  <!-- ===== 場面4　解析する ===== -->
+  <section class="slide" data-break>
+    <p class="kicker rise">私の使い方　2</p>
+    <h2 class="rise" style="--d:1">解析する</h2>
+    <p class="ask rise" style="--d:2">なぜ下葉の背側に線維化が多いのか</p>
+    <p class="body-ink step">呼吸で大きく動く場所。<br>細胞の<em>「伸び」を感じる分子</em>が関わっているのでは。</p>
+    <p class="flow sm gap step"><span>公開されている間質性肺炎の肺の<br>単一細胞RNA解析のデータ</span><i>→</i><span>その分子の発現<small>（未発表）</small></span></p>
+    <p class="body-ink gap step">解析の知識がない状態からAIに聞きながら始められた。</p>
+  </section>
+
+  <!-- ===== 場面5　作る ===== -->
+  <section class="slide" data-break>
+    <p class="kicker rise">私の使い方　3</p>
+    <h2 class="rise" style="--d:1">作る</h2>
+    <p class="say rise" style="--d:2">ICIを使った患者さんは何人？</p>
+    <p class="body-ink gap step">各患者のカルテはある。でも<em>まとまっていない</em>。</p>
+  </section>
+
+  <section class="slide">
+    <p class="kicker rise">私の使い方　3　　患者データベースを作る</p>
+    <h2 class="rise" style="--d:1">DPCの病名だけでは足りない</h2>
+    <div class="cols gap">
+      <div class="step">
+        <h3>DPCの病名</h3>
+        <p class="body-ink">一律に拾える。<br>ただ、実際の病名と<br>ずれることが多い</p>
+      </div>
+      <div class="step">
+        <h3 class="accent" style="border-color:var(--accent)">退院サマリ</h3>
+        <p class="body-ink">病名、既往歴、治療内容。<br>主治医が、文章で書いている</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <p class="kicker rise">私の使い方　3　　患者データベースを作る</p>
+    <h2 class="rise" style="--d:1">言葉で検索するだけではうまくいかない</h2>
+    <ol class="list focus rise" style="--d:2">
+      <li data-hl="1"><span>略称や治験名で書かれている<small>Pembro と書いたり、KEYNOTE と書いたり。Durva と書いたり、PACIFIC と書いたり</small></span></li>
+      <li data-hl="2"><span>別の言葉まで拾う<small>「ニボ」で検索すると鏡面像の「ニボー」も</small></span></li>
+      <li data-hl="3"><span>否定の文も数える<small>「間質性肺炎はなかった」</small></span></li>
+    </ol>
+  </section>
+
+  <section class="slide">
+    <p class="kicker rise">私の使い方　3　　患者データベースを作る</p>
+    <h2 class="rise" style="--d:1">ICIの記載がある退院サマリ</h2>
+    <div class="split">
+      <p class="big-number"><span data-values="12,259">12</span><small>件</small></p>
+      <div class="swap">
+        <p class="body-ink" data-at="0">検索した言葉：<br>商品名、一般名</p>
+        <p class="body-ink" data-at="1-">AIと、略称と治験名の<br>辞書を作って検索<br><em>約21倍</em></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <p class="kicker rise">私の使い方　3　　患者データベースを作る</p>
+    <h2 class="rise" style="--d:1">自由記載の退院サマリから自動で抜き出す</h2>
+    <div class="cols gap">
+      <div class="step">
+        <h3>抜き出すもの</h3>
+        <ul>
+          <li>病名<small class="sub">癌：TNM分類、病期　／　間質性肺炎：分類</small></li>
+          <li>既往歴、家族歴</li>
+          <li>処方薬</li>
+        </ul>
+      </div>
+      <div class="step">
+        <h3 class="accent" style="border-color:var(--accent)">AIを使った情報収集アプリを作る</h3>
+        <ul>
+          <li>Claude に日本語で頼む</li>
+          <li>院内のオフラインのMacで動かす<small class="sub">ローカルLLM。患者情報を外に出さない</small></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <p class="kicker rise">私の使い方　3　　患者データベースを作る</p>
+    <h2 class="rise" style="--d:1">しかしAIは間違える</h2>
+    <p class="cap">カルテの記載　→　AIが付けた病名</p>
+    <p class="pair"><span>「血痰」</span><i>→</i><span class="accent">肺癌</span></p>
+    <p class="body-ink gap step">書いていないことを<em>「忖度」して足す</em>。（約3割に発生）</p>
+  </section>
+
+  <section class="slide">
+    <p class="kicker rise">私の使い方　3　　患者データベースを作る</p>
+    <h2 class="rise" style="--d:1">根拠に戻って確認する</h2>
+    <p class="say">拾った言葉が<em>本当に本文にあるか</em>を<br>照合する。</p>
+    <p class="body-ink gap step">AIで作ったプログラムが機械的に確かめる。なければ採用しない。</p>
+    <p class="body-ink step">全件を読み直すのではなく<em>必要なときに元の文へ戻れる</em>ように。</p>
+  </section>
+
+  <!-- ===== 場面6　一人でやったこと ===== -->
+  <section class="slide" data-break data-auto="1-4" data-auto-ms="700">
+    <p class="kicker rise">私の使い方　まとめ</p>
+    <h2 class="rise" style="--d:1">私のAIの活用方法</h2>
+    <div class="four">
+      <div data-at="1-"><h3>日々の仕事</h3><ul><li>スライドの下書き</li><li>各種書類の下書き</li><li>広報の文章</li><li>この講演の準備</li></ul></div>
+      <div data-at="2-"><h3>診療データ</h3><ul><li>患者データベース</li><li>病理レポートの構造化</li></ul></div>
+      <div data-at="3-"><h3>基礎研究</h3><ul><li>既報の整理</li><li>公開データの解析</li><li>実験画像の判定<br>（無作為化、面積測定）</li></ul></div>
+      <div data-at="4-"><h3>臨床研究</h3><ul><li>研究計画の相談</li><li>生存解析</li><li>ポスターと抄録</li></ul></div>
+    </div>
+    <p class="body-ink gap" data-at="5-">手を動かす部分をAIに任せられる。<em>仕事が速くなった</em>。</p>
+  </section>
+
+  <section class="slide">
+    <p class="kicker rise">私の使い方　まとめ</p>
+    <h2 class="rise" style="--d:1">論文を書くことにもAI</h2>
+    <ol class="list">
+      <li class="step"><span>使ったら開示する<small>AIは著者になれない。内容の責任は人間。可否と書き方は投稿先の規定で確認</small></span></li>
+      <li class="step"><span>英語の壁が低くなる<small>文章の推敲や翻訳に使える</small></span></li>
+      <li class="step"><span>すでに広く使われている<small>2024年の医学論文の抄録：少なくとも 13.5％ にAIが文章に関わった形跡</small></span></li>
+    </ol>
+    <p class="note">ICMJE Recommendations（2026年1月改訂、AIの項は2023年5月から）／Kobak D, et al. Sci Adv 2025;11:eadt3813</p>
+  </section>
+
+  <!-- ===== 場面7　気をつけること ===== -->
+  <section class="slide" data-break>
+    <p class="kicker rise">気をつけること</p>
+    <h2 class="rise" style="--d:1">患者情報は入れる前に確かめる</h2>
+    <ol class="list focus rise" style="--d:2">
+      <li data-hl="1"><span>患者情報なし<small>公開されている資料、架空のデータ。ここから始める</small></span></li>
+      <li data-hl="2"><span>加工したデータ<small>氏名を消しても個人が分かることがある。施設のルールに従う</small></span></li>
+      <li data-hl="3"><span class="accent">実際の患者データ<small>認められた環境でだけ扱う。通信や保存先も確かめる</small></span></li>
+    </ol>
+    <p class="note">参考：厚生労働省「医療情報システムの安全管理に関するガイドライン 第7.0版」（令和8年6月）</p>
+  </section>
+
+  <section class="slide">
+    <p class="kicker rise">気をつけること</p>
+    <h2 class="rise" style="--d:1">AIに頼ると技能はどうなるか</h2>
+    <div class="swap" style="flex:1; align-items:center">
+      <div class="three" data-at="0">
+        <p><b>脱技能</b><span>できたことができなくなる</span></p>
+        <p><b>誤技能</b><span>誤ったやり方を覚える</span></p>
+        <p><b>未技能</b><span>最初から身につかない</span></p>
+      </div>
+      <div data-at="1-"><p class="cap">私の考え</p><p class="say"><em>根拠に戻る習慣</em>が<br>技能を保つのではないか。</p></div>
+    </div>
+    <p class="note">3つの言葉の出典：Abdulnour RE, et al. N Engl J Med 2025;393:786–797</p>
+  </section>
+
+  <!-- ===== 場面8　最初の一歩とまとめ ===== -->
+  <!-- 投票 Q2（Q1 と同じ質問を、もう一度うかがう。締切のあと、合図でQ1と比べる） -->
+  <section class="slide poll" data-poll="2" data-compare="1" data-break>
+    <div class="poll-body"></div>
+  </section>
+
+  <section class="slide">
+    <p class="kicker rise">最初の一歩</p>
+    <h2 class="rise" style="--d:1">まず試してみるなら</h2>
+    <ol class="list">
+      <li class="step"><span><span class="nw"><img class="ico-in" src="img/icon_notebook.png" alt="">Gemini Notebook</span> に公開されているガイドラインを入れて質問する<small>答えの元の箇所を開いて確かめる</small></span></li>
+      <li class="step"><span>複数のAIに同じ質問をして見比べる<small>医学的な知識の確認には<span class="nw"><img class="ico-in" src="img/icon_openevidence.png" alt="">OpenEvidence</span> も</small></span></li>
+    </ol>
+    <p class="body-ink gap step"><em>患者情報は入れない</em>。</p>
+  </section>
+
+  <section class="slide">
+    <p class="kicker rise">これから</p>
+    <h2 class="rise" style="--d:1">電子カルテにもAIが入り始めた</h2>
+    <div class="tl low mv rise" style="--d:2">
+      <div class="tl-p" data-v="4%,3%"><b>1995</b><span>パソコン</span></div>
+      <div class="tl-p" data-v="20%,16.5%"><b>1999</b><span>携帯電話</span></div>
+      <div class="tl-p" data-v="48%,33%"><b>2008</b><span>スマートフォン</span></div>
+      <div class="tl-p ai" data-v="86%,54%"><b>2022</b><span>生成AI</span></div>
+      <div class="tl-p ai" data-at="1-" style="--delay:1.6s"><b>2026</b><span>電子カルテにも</span></div>
+    </div>
+    <ul class="emr" data-at="1-" style="--delay:2.1s">
+      <li>退院サマリの下書きをAIが作る</li>
+      <li>診察の会話を文字にしてSOAPに整理する</li>
+      <li>次に出しそうなオーダーを候補として示す</li>
+    </ul>
+    <p class="note" data-at="1-" style="--delay:2.1s">当院で一部の医師が試用中。精度と使い勝手はまだこれから</p>
+  </section>
+
+  <section class="slide" data-break>
+    <p class="kicker rise">Take home message</p>
+    <ol class="list thm">
+      <li class="step"><span>生成AIは使わずには済まない道具になる<small>パソコンやスマートフォンと同じ。世界中が使い始めている</small></span></li>
+      <li class="step"><span>答えを信じすぎず<em>根拠に戻って確かめる</em><small>正しく安全に使って自分の力にする</small></span></li>
+      <li class="step"><span>脱技能に気をつける<small>任せきりにせず自分で考える部分を残す</small></span></li>
+    </ol>
+  </section>
+
+  <div class="deck-progress"><i></i></div>
+  <div class="deck-hint"></div>
+  <div class="deck-page"></div>
+</div>
+<script src="js/vendor/qrcode.js"></script>
+<script type="module" src="js/deck.js"></script>
+</body>
+</html>
