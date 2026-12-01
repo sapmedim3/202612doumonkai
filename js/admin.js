@@ -123,11 +123,8 @@ async function runSession() {
     el('div', { class: 'card' },
       el('h2', { text: 'スクリーンに映す' }),
       el('div', { class: 'row' },
-        el('a', { class: 'btn primary', href: `display.html?s=${sid}` + (key ? `#k=${key}` : ''), target: '_blank', rel: 'noopener', text: '投影画面を開く' })),
-      el('p', { class: 'small muted', text: '開いた画面をスクリーンに映します。→ キー（またはプレゼン用クリッカー）を押すたびに「受付開始 → 締切 → 正解表示 → 次の質問」と進みます。' }),
-      el('div', { class: 'row' },
         el('a', {
-          class: 'btn', href: '#', target: '_blank', rel: 'noopener', text: 'スライドを開く（投票を組み込んだプレゼン画面）',
+          class: 'btn primary', href: '#', target: '_blank', rel: 'noopener', text: 'スライドを開く',
           onclick: (e) => {
             const file = deckFile.value.trim() || 'deck.html';
             // このサイト内の .html ファイルだけを開く
@@ -141,14 +138,24 @@ async function runSession() {
           },
         }),
         el('label', { class: 'small muted' }, 'ファイル ', deckFile)),
-      el('p', { class: 'small muted', text: 'スライドと投票を 1 つの画面で進めます。投票のスライドでは → キーが「受付開始 → 締切 → 正解表示」になります。' }),
-      el('div', { class: 'row' },
-        el('button', { text: '質問を引っ込めて QR だけの画面に戻す', onclick: () => guard(actions.goIdle) })),
-      el('p', { class: 'small muted', text: '投影画面を最初の状態（QR コードのみ）に戻します。受付中の質問は締め切られます。' }),
+      el('p', { class: 'small muted', text: 'スライドと投票を 1 つの画面で進めます。Enter・→・クリックで進み、投票のスライドでは同じ合図が「受付開始 → 締切 →（正解表示・比較）」になります。' }),
       el('details', {},
-        el('summary', { text: '操作できない投影画面（サブモニター・他の人の PC 用）' }),
-        el('p', { class: 'small muted', text: '表示内容は同じですが、キーを押しても進行は変わりません。' }),
-        el('p', {}, el('a', { class: 'btn', href: `display.html?s=${sid}`, target: '_blank', rel: 'noopener', text: '表示専用の投影画面を開く' }))),
+        el('summary', { text: 'スライドを使わないとき（投票だけを映す投影画面）' }),
+        el('p', { class: 'small muted', text: 'QR コードと結果だけを映す画面です。→ キーを押すたびに「受付開始 → 締切 → 正解表示 → 次の質問」と進みます。' }),
+        el('div', { class: 'row' },
+          el('a', { class: 'btn', href: `display.html?s=${sid}` + (key ? `#k=${key}` : ''), target: '_blank', rel: 'noopener', text: '投影画面を開く' }),
+          el('a', { class: 'btn', href: `display.html?s=${sid}`, target: '_blank', rel: 'noopener', text: '表示専用の投影画面を開く' })),
+        el('p', { class: 'small muted', text: '表示専用の画面は、サブモニターや他の人の PC 用です。キーを押しても進行は変わりません。' }),
+        el('div', { class: 'row' },
+          el('button', { text: '質問を引っ込めて QR だけの画面に戻す', onclick: () => guard(actions.goIdle) })),
+        el('p', { class: 'small muted', text: '投影画面を最初の状態（QR コードのみ）に戻します。受付中の質問は締め切られます。票は消えません。' })),
+      el('h2', { text: '本番前の準備', style: 'margin-top:18px' }),
+      el('div', { class: 'row' },
+        el('button', { text: '講演開始直前の状態に戻す', onclick: () => guard(resetAll) })),
+      el('p', { class: 'small muted', text: 'テストで入れた票と結果をすべて消し、どの質問も「受付前」に戻します。質問文・選択肢・設定・QR コードは変わりません。参加者の画面も 1 問目の受付前に戻ります。' }),
+      el('div', { class: 'row' },
+        el('a', { class: 'btn', href: `print.html?s=${sid}`, target: '_blank', rel: 'noopener', text: '参加者用 QR を印刷' })),
+      el('p', { class: 'small muted', text: '受付や席に置く A4 縦 1 枚の案内です（管理用の QR は入りません）。QR はセッションごとに違うので、必ず本番用のセッションで印刷してください。セッションを作り直すと、刷った紙は使えなくなります。' }),
       el('h2', { text: '参加者・設定', style: 'margin-top:18px' }),
       el('p', { class: 'small muted' }, '参加者用 URL: ', el('span', { class: 'url-box', text: joinUrl(sid) })),
       el('details', {},
@@ -283,6 +290,18 @@ async function runSession() {
       [`revealed.${qid}`]: deleteField(),
       [`rounds.${qid}`]: increment(1), // 参加者側の「回答済み」表示もリセットされる
     });
+  }
+
+  /** 質問と設定は残したまま、票・結果・進行状態をすべて消す（テスト後、本番前に使う） */
+  async function resetAll() {
+    if (!confirm('すべての質問の票と結果を消し、講演開始直前の状態に戻します。質問文・選択肢・設定は残ります。よろしいですか？')) return;
+    // 先に受付を止めてから票を消す（消している最中に新しい票が入らないように）
+    await updateDoc(sessionRef, { activeQid: null, phase: 'idle' });
+    await deleteDocs((await getDocs(votesCol)).docs);
+    const update = { activeQid: null, phase: 'idle', results: {}, revealed: {} };
+    // 参加者の端末に残っている「回答済み」の記録も無効にする
+    for (const qid of Object.keys(session.questions || {})) update[`rounds.${qid}`] = increment(1);
+    await updateDoc(sessionRef, update);
   }
 
   async function deleteQuestion(qid) {

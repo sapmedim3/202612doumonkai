@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>参加者用 QR の印刷</title>
+<style>
+  /* 余白 0 にすると、多くのブラウザでヘッダーとフッター（日付やアドレス）が刷られなくなる */
+  @page { size: A4 portrait; margin: 0; }
+  :root {
+    --ink: #1d1c1a; --soft: #5f5a52; --accent: #b8432a; --line: #cfc8ba;
+    --mincho: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", serif;
+    --gothic: "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Meiryo", "Noto Sans JP", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { background: #e9e6df; color: var(--ink); font-family: var(--gothic); }
+  [hidden] { display: none !important; }
+
+  /* ---- 画面でだけ見える操作欄（紙には出ない） ---- */
+  .bar { max-width: 210mm; margin: 0 auto; padding: 16px 12px 12px; font-size: 15px; line-height: 1.6; }
+  .bar b { font-size: 17px; }
+  .bar button { font: inherit; font-weight: 700; padding: 10px 22px; border: 0; border-radius: 8px; background: var(--ink); color: #fff; cursor: pointer; margin: 8px 0; }
+  .bar .warn { color: var(--accent); font-weight: 700; }
+  .bar .err { color: var(--accent); font-weight: 700; font-size: 17px; }
+
+  /* ---- 紙（A4 縦 1 枚） ---- */
+  .sheet {
+    width: 210mm; height: 297mm; margin: 0 auto 24px; padding: 24mm 20mm 22mm; background: #fff; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    box-shadow: 0 2px 14px rgba(0, 0, 0, .18);
+  }
+  .p-kicker { font-size: 15pt; font-weight: 700; letter-spacing: .16em; color: var(--accent); margin: 0; }
+  .p-rule { width: 30mm; height: .6mm; background: var(--ink); margin: 7mm 0 9mm; }
+  .p-title { font-family: var(--mincho); font-weight: 600; font-size: 31pt; line-height: 1.45; letter-spacing: .02em; margin: 0; font-feature-settings: "palt"; }
+  .p-title span { display: inline-block; } /* 句の途中で折り返さない */
+  .p-qr { width: 122mm; margin: 12mm 0 8mm; }
+  .p-qr svg { display: block; width: 100%; height: auto; }
+  .p-how { font-size: 19pt; font-weight: 700; margin: 0; }
+  .p-notes { list-style: none; margin: auto 0 0; padding: 7mm 0 0; border-top: .3mm solid var(--line); width: 100%; font-size: 16pt; line-height: 1.9; }
+  .p-notes b { color: var(--accent); }
+
+  @media print {
+    body { background: #fff; }
+    .bar { display: none !important; }
+    .sheet { margin: 0; box-shadow: none; page-break-after: avoid; break-after: avoid; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="bar" id="bar"><p>読み込み中…</p></div>
+<main class="sheet" id="sheet" hidden>
+  <p class="p-kicker" id="p-kicker"></p>
+  <div class="p-rule"></div>
+  <h1 class="p-title"><span>講演中に、</span><span>スマートフォンで</span><br><span>投票をお願いします</span></h1>
+  <div class="p-qr" id="p-qr"></div>
+  <p class="p-how">カメラをかざすと、投票の画面が開きます</p>
+  <ul class="p-notes">
+    <li>アプリは要りません。お名前も出ません</li>
+    <li>選んだら<b>「送信」</b>を押してください</li>
+  </ul>
+</main>
+<script src="js/vendor/qrcode.js"></script>
+<script type="module" src="js/print.js"></script>
+</body>
+</html>

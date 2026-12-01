@@ -86,7 +86,7 @@ async function start() {
   function renderOpen(qid, q, { preview = false } = {}) {
     const mine = myVote(qid);
     // 受付前に選んでおいた内容があれば引き継ぐ（番号が選択肢の範囲内のものだけ）
-    const picked = mine || (pending[qid] || []).filter((i) => i < q.options.length);
+    const picked = mine || (pending[voteKey(qid)] || []).filter((i) => i < q.options.length);
     const sentText = '✓ 回答を送信しました（締切まで変更できます）';
     const status = el('p', { class: 'status ok', role: 'status', text: mine ? sentText : '' });
     const button = el('button', { class: 'primary big', text: mine ? '回答を変更する' : '送信', disabled: true });
@@ -111,7 +111,7 @@ async function start() {
             if (i !== picked && (exclusive.includes(picked) || exclusive.includes(i))) input.checked = false;
           });
         }
-        if (!mine) pending[qid] = selected();
+        if (!mine) pending[voteKey(qid)] = selected();
         button.disabled = preview || selected().length === 0;
       },
       onsubmit: async (e) => {
