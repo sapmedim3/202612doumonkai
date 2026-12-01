@@ -33,6 +33,21 @@ export function el(tag, attrs = {}, ...children) {
   return node;
 }
 
+/**
+ * 文章を「区切りのよいところ」でだけ折り返すようにする。
+ * 読点・句点・疑問符のあと、かっこの前後で区切り、区切りごとに折り返し禁止のまとまりにする。
+ * まとまり 1 つが 1 行より長いときは、その中で通常どおり折り返す。改行（Enter）はそのまま改行になる。
+ */
+export function setPhrased(node, text) {
+  node.classList.add('phrased');
+  const lines = String(text ?? '').split('\n');
+  node.replaceChildren(...lines.flatMap((line, i) => {
+    const parts = line.split(/(?<=[、。，．？！?!）)」』】])|(?=[（(「『【])/).filter(Boolean);
+    const spans = parts.map((part) => el('span', { class: 'ph', text: part }));
+    return i ? [document.createElement('br'), ...spans] : spans;
+  }));
+}
+
 export function showFatal(message) {
   document.body.replaceChildren(
     el('main', { class: 'page narrow' }, el('div', { class: 'card notice error', text: message })),

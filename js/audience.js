@@ -1,10 +1,11 @@
 // 参加者（聴衆）画面: QR コードから開き、質問に回答する
 import {
-  init, params, $, el, safeGet, safeSet, renderResults, isCorrect, sortedQuestions,
+  init, params, $, el, setPhrased, safeGet, safeSet, renderResults, isCorrect, sortedQuestions,
   doc, setDoc, onSnapshot,
 } from './common.js';
 
 const view = $('#view');
+const questionNode = (text) => { const node = el('div', { class: 'question-text' }); setPhrased(node, text); return node; };
 const sid = (params.get('s') || '').trim().toUpperCase();
 
 if (!sid) {
@@ -143,7 +144,7 @@ async function start() {
         el('span', {}, text, exclusive.includes(i) && el('span', { class: 'excl-note', text: '（他と同時には選べません）' }))))),
     button, status);
     view.replaceChildren(
-      el('div', { class: 'question-text', text: q.text }),
+      questionNode(q.text),
       q.multi && el('p', { class: 'hint', text: '複数選択できます（当てはまるものをすべて）' }),
       form);
   }
@@ -153,7 +154,7 @@ async function start() {
     const results = session.results?.[qid];
     const correct = session.revealed?.[qid] || null;
     const nodes = [
-      el('div', { class: 'question-text', text: q.text }),
+      questionNode(q.text),
       el('p', { class: 'status', text: '回答を締め切りました。' }),
     ];
     if (correct && mine) {

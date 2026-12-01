@@ -1,6 +1,6 @@
 // スライドに埋め込む投票（<section class="slide poll" data-poll="1"> … 管理画面の Q1 に対応）
 import {
-  init, el, joinUrl, renderQr, renderResults, tally, emptyResult, sortedQuestions,
+  init, el, setPhrased, joinUrl, renderQr, renderResults, tally, emptyResult, sortedQuestions,
   doc, collection, query, where, onSnapshot,
 } from './common.js';
 import { claimAdmin, makeActions } from './actions.js';
@@ -229,7 +229,7 @@ export async function setup({ sid, adminKey, pollSlides, onChange }) {
     watch(state === 'ready' ? null : q.id);
     current.dataset.phase = state === 'done' ? 'closed' : state;
     p.kicker.textContent = `Q${number}` + (q.multi ? '　複数選択可' : '');
-    p.question.textContent = q.text;
+    setPhrased(p.question, q.text);
     const result = { counts: q.options.map((_, i) => live.counts[i] || 0), n: live.n };
     p.count.textContent = result.n;
     p.phase.textContent = state === 'open' ? '　● 回答受付中'

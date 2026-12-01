@@ -4,7 +4,7 @@
 //   chart=bar|pie    theme=dark    qr=0（QR を隠す）
 // URL の末尾に #k=管理キー が付いていると、キーボード／クリッカーで進行操作ができる。
 import {
-  init, params, $, el, showFatal, joinUrl, renderQr, renderResults, tally, emptyResult, safeGet, safeSet,
+  init, params, $, el, setPhrased, showFatal, joinUrl, renderQr, renderResults, tally, emptyResult, safeGet, safeSet,
   doc, collection, query, where, onSnapshot,
 } from './common.js';
 import { claimAdmin, makeActions } from './actions.js';
@@ -100,7 +100,7 @@ async function start() {
     const open = isActive && session.phase === 'open';
     const counts = q.options.map((_, i) => result.counts[i] || 0);
 
-    $('#d-question').textContent = q.text;
+    setPhrased($('#d-question'), q.text);
     $('#d-count').textContent = result.n;
     $('#d-phase').textContent = (open ? '● 回答受付中' : (isActive && session.phase === 'closed' ? '締切' : ''))
       + (q.multi ? '　複数選択可（割合は回答者数に対する値）' : '');
