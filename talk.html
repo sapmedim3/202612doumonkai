@@ -54,6 +54,17 @@
 .cols li { font-size: 36px; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .cols > div { transition: opacity .5s ease; }
 .cols li .sub { display: block; font-size: 28px; color: var(--soft); }
+/* できたものの例：長い文から、AIが見つけて、表に抜き出す */
+.swap.ex > div { min-width: 0; }
+.cap-row { margin-bottom: 4px; }
+.ex-long { font-size: 28px; line-height: 1.62; color: var(--ink); }
+.ex-long span { white-space: nowrap; padding: 2px 4px; margin: 0 -4px; transition: background-color .6s ease, box-shadow .6s ease; }
+.ex-long span.hl { background: color-mix(in srgb, var(--accent) 24%, transparent); box-shadow: 0 3px 0 var(--accent); }
+.ex-t { display: grid; grid-template-columns: repeat(5, auto); justify-content: space-between; column-gap: 26px; align-items: start; }
+.ex-t h3 { font-family: var(--mincho); font-size: 30px; font-weight: 600; margin: 0 0 6px; padding-bottom: 12px; border-bottom: 2px solid var(--ink); white-space: nowrap; }
+.ex-t h3.accent { border-color: var(--accent); }
+.ex-t p { font-size: 28px; line-height: 1.4; padding: 16px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.ex-t [data-at] { transform: none; }
 
 /* 場面2：3つのAIを1本の線に置く */
 .ax { position: relative; height: 290px; margin-top: 6px; }
@@ -77,7 +88,7 @@
 /* 矢印でつなぐ流れ */
 .flow { display: flex; align-items: center; gap: 36px; font-family: var(--mincho); font-size: 56px; font-weight: 600; flex-wrap: wrap; }
 .flow i { font-style: normal; color: var(--accent); }
-.flow.sm { font-size: 44px; line-height: 1.35; }
+.flow.sm { font-size: 44px; line-height: 1.35; flex-wrap: nowrap; }
 .flow small { font-family: var(--gothic); font-size: 28px; font-weight: 400; color: var(--soft); margin-left: 12px; }
 .ask { font-family: var(--mincho); font-size: 50px; font-weight: 600; line-height: 1.4; margin-bottom: 26px; }
 
@@ -108,6 +119,9 @@
 /* 場面5：間違いの例 */
 .pair { display: flex; align-items: baseline; gap: 44px; font-family: var(--mincho); font-size: 124px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
 .pair i { font-style: normal; font-size: 80px; color: var(--soft); }
+.pair.lab { align-items: flex-end; margin-top: 18px; }
+.pair.lab .cap { font-family: var(--gothic); font-weight: 400; margin-bottom: 0; }
+.pair.lab i { padding-bottom: 22px; }
 .cap { font-size: 30px; color: var(--soft); margin-bottom: 8px; }
 .chips { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 30px; }
 .chips span { font-size: 32px; line-height: 1; padding: 12px 18px; border: 2px solid var(--ink); }
@@ -152,7 +166,7 @@
   <section class="slide statement">
     <p class="kicker rise">種明かし</p>
     <h2 class="rise" style="--d:1">この投票の画面も<br>AIが作ったもの。</h2>
-    <p class="body-ink gap step">かかったのは<em>1時間ほど</em>。</p>
+    <p class="body-ink gap step">投票画面の試作に<em>約1時間</em>。</p>
     <p class="body-ink step">AIが作業しているあいだ<br>私はこのスライドづくり。</p>
   </section>
 
@@ -285,7 +299,7 @@
     <h2 class="rise" style="--d:1">解析する</h2>
     <p class="ask rise" style="--d:2">なぜ下葉の背側に線維化が多いのか</p>
     <p class="body-ink step">呼吸で大きく動く場所。<br>細胞の<em>「伸び」を感じる分子</em>が関わっているのでは。</p>
-    <p class="flow sm gap step"><span>公開されている間質性肺炎の肺の<br>単一細胞RNA解析のデータ</span><i>→</i><span>その分子の発現<small>（未発表）</small></span></p>
+    <p class="flow sm gap step"><span>公開されている間質性肺炎の肺の<br>単一細胞RNA解析のデータ</span><i>→</i><span style="white-space:nowrap">その分子がどの細胞に<br>出ているか</span></p>
     <p class="body-ink gap step">解析の知識がない状態からAIに聞きながら始められた。</p>
   </section>
 
@@ -295,6 +309,7 @@
     <h2 class="rise" style="--d:1">作る</h2>
     <p class="say rise" style="--d:2">ICIを使った患者さんは何人？</p>
     <p class="body-ink gap step">各患者のカルテはある。でも<em>まとまっていない</em>。</p>
+    <p class="body-ink step" style="color:var(--accent)">→　データベースを作りたい</p>
   </section>
 
   <section class="slide">
@@ -324,34 +339,33 @@
 
   <section class="slide">
     <p class="kicker rise">私の使い方　3　　患者データベースを作る</p>
-    <h2 class="rise" style="--d:1">ICIの記載がある退院サマリ</h2>
-    <div class="split">
-      <p class="big-number"><span data-values="12,259">12</span><small>件</small></p>
-      <div class="swap">
-        <p class="body-ink" data-at="0">検索した言葉：<br>商品名、一般名</p>
-        <p class="body-ink" data-at="1-">AIと、略称と治験名の<br>辞書を作って検索<br><em>約21倍</em></p>
-      </div>
-    </div>
+    <h2 class="rise" style="--d:1">AIを使った情報収集アプリを作る</h2>
+    <ol class="list">
+      <li class="step"><span>Claude に日本語で頼む<small>何を作りたいか、どこが違うかを伝える</small></span></li>
+      <li class="step"><span>抽出の処理は院内のオフラインのMacで実行<small>ローカルLLM</small></span></li>
+    </ol>
   </section>
 
   <section class="slide">
     <p class="kicker rise">私の使い方　3　　患者データベースを作る</p>
     <h2 class="rise" style="--d:1">自由記載の退院サマリから自動で抜き出す</h2>
-    <div class="cols gap">
-      <div class="step">
-        <h3>抜き出すもの</h3>
-        <ul>
-          <li>病名<small class="sub">癌：TNM分類、病期　／　間質性肺炎：分類</small></li>
-          <li>既往歴、家族歴</li>
-          <li>処方薬</li>
-        </ul>
+    <div class="swap ex">
+      <div data-at="0-1">
+        <div class="swap cap-row"><p class="cap" data-at="0">退院サマリの記載（架空の例）</p><p class="cap accent" data-at="1">AIが、抜き出すところを見つける</p></div>
+        <p class="ex-long">【主訴】健診異常<br>
+【現病歴】2026年10月、健診の胸部X線で右上肺野の結節影を指摘され、当科を紹介受診。胸部CTで右上葉に32mmの結節と縦隔リンパ節の腫大を認めた。11月に気管支鏡検査を行い、<span data-morph="dx" data-hl="1-">肺腺癌</span>と診断。PET-CTと頭部MRIで左副腎に転移を認め、<span data-morph="st" data-hl="1-" style="transition-delay:.35s">cT2aN2M1b stage IVA</span> と判断した。PD-L1 TPS 60%、ドライバー遺伝子変異は陰性。治療導入の目的で入院となった。<br>
+【既往歴】<span data-morph="pm" data-hl="1-" style="transition-delay:.7s">高血圧、2型糖尿病</span>　【家族歴】父：胃癌　【生活歴】喫煙 20本/日×40年<br>
+【入院後経過】2026年12月4日入院。12月5日より <span data-morph="tx" data-hl="1-" style="transition-delay:1.05s">CBDCA+PEM+Pembro</span> を開始した。Grade 1 の悪心を認めたが制吐剤で軽快した。その他に明らかな有害事象はなく、12月12日に退院。次回は外来で2コース目を予定。</p>
       </div>
-      <div class="step">
-        <h3 class="accent" style="border-color:var(--accent)">AIを使った情報収集アプリを作る</h3>
-        <ul>
-          <li>Claude に日本語で頼む</li>
-          <li>院内のオフラインのMacで動かす<small class="sub">ローカルLLM。患者情報を外に出さない</small></li>
-        </ul>
+      <div data-at="2-">
+        <p class="cap">データベース（架空の例）</p>
+        <div class="ex-t">
+          <h3>病名</h3><h3>病期</h3><h3>既往歴</h3><h3>治療（記載のまま）</h3><h3 class="accent" data-at="4-">辞書で統一</h3>
+          <p><span data-morph="dx">肺腺癌</span></p><p><span data-morph="st">cT2aN2M1b stage IVA</span></p><p><span data-morph="pm">高血圧、2型糖尿病</span></p><p><span data-morph="tx">CBDCA+PEM+Pembro</span></p><p class="accent" data-at="4-">ペムブロリズマブ</p>
+          <p data-at="3-">肺扁平上皮癌</p><p data-at="3-">cT2bN0M1c stage IVB</p><p data-at="3-">COPD</p><p data-at="3-">キイトルーダ</p><p class="accent" data-at="4-" style="--delay:.2s">ペムブロリズマブ</p>
+          <p data-at="3-" style="--delay:.25s">肺腺癌</p><p data-at="3-" style="--delay:.25s">cT2bN2M0 stage IIIA</p><p data-at="3-" style="--delay:.25s">脂質異常症</p><p data-at="3-" style="--delay:.25s">KN671</p><p class="accent" data-at="4-" style="--delay:.4s">ペムブロリズマブ</p>
+        </div>
+        <p class="body-ink" data-at="5-" style="margin-top:34px">「ICIを使った患者さんは？」に<em>すぐ答えられる形</em>へ。</p>
       </div>
     </div>
   </section>
@@ -359,17 +373,20 @@
   <section class="slide">
     <p class="kicker rise">私の使い方　3　　患者データベースを作る</p>
     <h2 class="rise" style="--d:1">しかしAIは間違える</h2>
-    <p class="cap">カルテの記載　→　AIが付けた病名</p>
-    <p class="pair"><span>「血痰」</span><i>→</i><span class="accent">肺癌</span></p>
+    <p class="cap">外来コメントから病名を取り込む試作で</p>
+    <div class="pair lab"><div><p class="cap">カルテの記載</p><span>「血痰」</span></div><i>→</i><div><p class="cap">AIが付けた病名</p><span class="accent">肺癌</span></div></div>
     <p class="body-ink gap step">書いていないことを<em>「忖度」して足す</em>。（約3割に発生）</p>
+    <p class="body-ink step">規則どおりに動くプログラムは間違えない。<em>推測して答えるAIは間違える</em>。</p>
   </section>
 
   <section class="slide">
     <p class="kicker rise">私の使い方　3　　患者データベースを作る</p>
-    <h2 class="rise" style="--d:1">根拠に戻って確認する</h2>
-    <p class="say">拾った言葉が<em>本当に本文にあるか</em>を<br>照合する。</p>
-    <p class="body-ink gap step">AIで作ったプログラムが機械的に確かめる。なければ採用しない。</p>
-    <p class="body-ink step">全件を読み直すのではなく<em>必要なときに元の文へ戻れる</em>ように。</p>
+    <h2 class="rise" style="--d:1">多めに拾って最後は人が確かめる</h2>
+    <ol class="list">
+      <li class="step"><span>拾い漏れより拾いすぎを選ぶ<small>スクリーニング検査と同じ。除くのは後からできる</small></span></li>
+      <li class="step"><span>拾った言葉が本文にあるかを照合する<small>AIで作ったプログラムが機械的に確かめる</small></span></li>
+      <li class="step"><span>実際に使うときは元の記載を一件ずつ確かめる<small>人がまとめたデータベースでも同じ</small></span></li>
+    </ol>
   </section>
 
   <!-- ===== 場面6　一人でやったこと ===== -->
@@ -383,17 +400,6 @@
       <div data-at="4-"><h3>臨床研究</h3><ul><li>研究計画の相談</li><li>生存解析</li><li>ポスターと抄録</li></ul></div>
     </div>
     <p class="body-ink gap" data-at="5-">手を動かす部分をAIに任せられる。<em>こなせる仕事の量が増えた</em>。</p>
-  </section>
-
-  <section class="slide">
-    <p class="kicker rise">私の使い方　まとめ</p>
-    <h2 class="rise" style="--d:1">論文を書くことにもAI</h2>
-    <ol class="list">
-      <li class="step"><span>使ったら開示する<small>AIは著者になれない。内容の責任は人間。可否と書き方は投稿先の規定で確認</small></span></li>
-      <li class="step"><span>英語の壁が低くなる<small>既報の文献の検索、文章の推敲、翻訳に使える</small></span></li>
-      <li class="step"><span>すでに広く使われている<small>2024年の医学論文の抄録：少なくとも 13.5％ にAIが文章に関わった形跡</small></span></li>
-    </ol>
-    <p class="note">ICMJE Recommendations（2026年1月改訂、AIの項は2023年5月から）／Kobak D, et al. Sci Adv 2025;11:eadt3813</p>
   </section>
 
   <!-- ===== 場面7　気をつけること ===== -->
@@ -417,7 +423,7 @@
         <p><b>誤技能</b><span>誤ったやり方を覚える</span></p>
         <p><b>未技能</b><span>最初から身につかない</span></p>
       </div>
-      <div data-at="1-"><p class="cap">私の考え</p><p class="say"><em>根拠に戻る習慣</em>が<br>技能を保つのではないか。</p></div>
+      <div data-at="1-"><p class="cap">私の考え</p><p class="say">AIに任せても<em>自分で確かめる</em>。<br>その習慣が技能を保つ。</p></div>
     </div>
     <p class="note">3つの言葉の出典：Abdulnour RE, et al. N Engl J Med 2025;393:786–797</p>
   </section>
@@ -460,7 +466,7 @@
     <p class="kicker rise">Take home message</p>
     <ol class="list thm">
       <li class="step"><span>生成AIは欠かせない道具になる<small>パソコンやスマートフォンと同じ。世界中が使い始めている</small></span></li>
-      <li class="step"><span>答えを信じすぎず<em>根拠に戻って確かめる</em><small>正しく安全に使って自分の力にする</small></span></li>
+      <li class="step"><span>AIに任せた仕事も<em>人に任せた仕事と同じ</em><small>根拠に戻って自分で確かめる</small></span></li>
       <li class="step"><span>脱技能に気をつける<small>任せきりにせず自分で考える部分を残す</small></span></li>
     </ol>
   </section>
