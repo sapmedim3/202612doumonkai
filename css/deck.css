@@ -118,9 +118,6 @@ em { font-style: normal; background: linear-gradient(transparent 62%, color-mix(
 .poll-join-title { font-size: 25px; font-weight: 700; margin-bottom: 14px; white-space: nowrap; }
 .poll-qr { width: 360px; margin: 0 auto; background: #fff; padding: 12px; }
 .poll-qr svg { display: block; width: 100%; height: auto; }
-.poll-code { font-size: 26px; margin-top: 12px; white-space: nowrap; }
-.poll-code b { letter-spacing: .14em; font-size: 34px; }
-.poll-url { font-size: 15px; color: var(--soft); word-break: break-all; }
 /* 受付前は QR を主役に、締切後は QR をたたんで結果を広く見せる */
 .slide.poll[data-phase="ready"] .poll-chart, .slide.poll[data-phase="ready"] .poll-foot { opacity: 0; }
 .slide.poll[data-phase="ready"] .poll-join { width: 520px; }
@@ -201,8 +198,5 @@ em { font-style: normal; background: linear-gradient(transparent 62%, color-mix(
 .join-lead { font-size: 24px; font-weight: 700; line-height: 1.4; margin-bottom: 12px; }
 .join-qr { background: #fff; padding: 12px; }
 .join-qr svg { display: block; width: 100%; height: auto; }
-.join-code { font-size: 24px; margin-top: 10px; white-space: nowrap; }
-.join-code b { letter-spacing: .14em; font-size: 32px; }
-.join-url { font-size: 15px; color: var(--soft); word-break: break-all; }
 /* 置き場所の型: スライドの右側・縦中央 */
 .join-right { position: absolute; right: 120px; top: 50%; transform: translateY(-50%); }

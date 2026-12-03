@@ -48,22 +48,19 @@ export async function setup({ sid, adminKey, pollSlides, onChange }) {
         p.foot = el('p', { class: 'poll-foot' }, '回答 ', p.count, ' 人', p.phase), p.legend),
       el('aside', { class: 'poll-join' },
         el('p', { class: 'poll-join-title', text: 'スマートフォンで読み取って回答' }),
-        p.qr,
-        el('p', { class: 'poll-code' }, 'コード ', el('b', { text: sid })),
-        el('p', { class: 'poll-url', text: url.replace(/^https?:\/\//, '') })),
+        p.qr),
       p.reopen);
     parts.set(slide, p);
   }
 
-  // data-join を付けた要素に、参加用の QR・コード・アドレスを入れる（表紙などに置ける）
+  // data-join を付けた要素に、案内文と参加用の QR を入れる（表紙などに置ける）。
+  // コードとアドレスの文字は出さない（会場で手入力する場面がないため）
   document.querySelectorAll('[data-join]').forEach((box) => {
     const qr = el('div', { class: 'join-qr' });
     renderQr(qr, url);
     box.replaceChildren(
       el('p', { class: 'join-lead', text: box.dataset.join || 'スマートフォンで読み取ってお待ちください' }),
-      qr,
-      el('p', { class: 'join-code' }, 'コード ', el('b', { text: sid })),
-      el('p', { class: 'join-url', text: url.replace(/^https?:\/\//, '') }));
+      qr);
     box.classList.add('join-ready');
   });
 
