@@ -39,10 +39,13 @@
 .band p { font-size: 28px; line-height: 1.3; white-space: nowrap; }
 .band p small { font-size: 24px; color: var(--soft); margin-left: 14px; }
 .band i { display: block; height: 12px; margin-top: 6px; background: linear-gradient(90deg, var(--track), var(--ink) var(--full, 60%)); }
+.band.early i { background: linear-gradient(90deg, transparent, var(--track) 7%, var(--ink) var(--full, 60%)); }
+.bands { transition: opacity .6s ease; }
+.slide[data-step="4"] .bands.shown { opacity: .42; }
 /* 最後の年表：合図で過去を左へ詰める */
-.tl.mv .tl-p { left: var(--v); transition: left 1.4s cubic-bezier(.6, 0, .2, 1), opacity .6s ease; }
+.tl.mv .tl-p { left: var(--v); transition: left .9s cubic-bezier(.6, 0, .2, 1), opacity .6s ease; }
 .tl.mv .tl-p[data-at] { left: 76%; transition: opacity .7s ease; }
-.tl.mv .tl-p[data-at].shown { transition-delay: 1.7s; }
+.tl.mv .tl-p[data-at].shown { transition-delay: .9s; }
 .emr { list-style: none; margin: 0; padding: 0; }
 .emr li { font-size: 36px; line-height: 1.4; padding: 10px 0; border-bottom: 1px solid var(--line); }
 
@@ -109,6 +112,9 @@
 .nb .q { font-family: var(--mincho); font-size: 46px; line-height: 1.45; font-weight: 600; }
 .shot { overflow: hidden; border: 1px solid var(--line); line-height: 0; align-items: start; transition: border-color .5s ease; }
 .slide[data-step="0"] .shot { border-color: transparent; }
+/* 4段目は別の道具（OpenEvidence）の話なので、Gemini Notebook の画面を薄くする */
+.shot { transition: border-color .5s ease, opacity .6s ease; }
+.slide[data-step="4"] .shot { opacity: .12; }
 .shot > [data-at] { transform: none; }
 .shot img { display: block; width: 100%; height: auto; }
 /* 「ここを押す」の目印。段2のあいだだけ出る。押しても、Enter でも、次の段へ進む */
@@ -176,12 +182,12 @@
     <h2 class="rise" style="--d:1">これまでに経験した大きな変化</h2>
     <div class="tl low focus">
       <div class="tl-p" style="left:4%"><b>1995</b><span>パソコン</span><small>Windows 95</small></div>
-      <div class="tl-p" data-at="1-" style="left:20%"><b>1999</b><span>携帯電話</span><small>iモード</small></div>
+      <div class="tl-p" data-at="1-" style="left:20%"><b>1999</b><span>携帯電話</span><small>iモード開始</small></div>
       <div class="tl-p" data-at="2-" style="left:48%"><b>2008</b><span>スマートフォン</span><small>iPhone 3G</small></div>
       <div class="tl-p ai" data-at="4-" data-hl="4-" style="left:86%"><b>2022</b><span>生成AI</span><small>ChatGPT</small></div>
     </div>
     <div class="bands" data-at="3-">
-      <div class="band" style="--from:0%; --full:48%"><p>オーダリングシステム<small>1980年代に大学病院などから</small></p><i></i></div>
+      <div class="band early" style="--from:0%; --full:48%"><p>オーダリングシステム<small>1980年代に大学病院などから</small></p><i></i></div>
       <div class="band" style="--from:20%; --full:85%"><p>電子カルテ<small>1999年に電子保存が可能に。一般病院の導入：2011年 22％ → 2023年 66％</small></p><i></i></div>
     </div>
     <p class="body-ink" data-at="4-" style="--delay:.5s; margin-top:16px">これらに匹敵するか、<em>それ以上の変化</em>。</p>
@@ -194,7 +200,7 @@
     <div class="swap">
       <div data-at="0">
         <p class="era">2022年</p>
-        <p class="body-ink">会話ができる。ただし誤りも多い（ハルシネーションなど）。</p>
+        <p class="body-ink">会話ができる。ただしもっともらしい誤り（ハルシネーション）が多い。</p>
       </div>
       <div data-at="1-">
         <p class="era accent">いま</p>
@@ -205,7 +211,7 @@
 
   <section class="slide">
     <p class="kicker rise">生成AIの現在地</p>
-    <h2 class="rise" style="--d:1">できること、まだ任せられないこと</h2>
+    <h2 class="rise" style="--d:1">できること、任せられないこと</h2>
     <div class="cols focus rise" style="--d:2">
       <div data-hl="0">
         <h3>できること</h3>
@@ -216,10 +222,10 @@
         </ul>
       </div>
       <div data-at="1-" data-hl="1">
-        <h3>まだ任せられないこと</h3>
+        <h3>任せられないこと</h3>
         <ul>
-          <li>誤りを自分で見抜くこと</li>
-          <li>最終の医学的な判断</li>
+          <li>自らの誤りに気づくこと</li>
+          <li>最終的な医学判断</li>
           <li>責任を負うこと</li>
         </ul>
       </div>
@@ -247,7 +253,7 @@
       <p class="body-ink" data-at="3">Gemini　―　日本語が自然。こちらに合わせがち（忖度）。やや浅め。</p>
       <p class="body-ink" data-at="4">Claude　―　その中間。</p>
       <p class="body-ink" data-at="5">これまで：まず Claude で作り、ChatGPT に批判してもらう。</p>
-      <p class="body-ink" data-at="6">この秋、各社が新しいモデルを発表。<em>差は縮まった</em>。</p>
+      <p class="body-ink" data-at="6">この秋、各社が新しいモデルを発表。<em>得意不得意の差は縮まった</em>。</p>
       <p class="body-ink" data-at="7">いま：同じ質問を3つに聞き、まとめて、互いに見直させる。</p>
     </div>
     <p class="note">個人の感想</p>
@@ -263,10 +269,10 @@
     <h2 class="rise" style="--d:1">調べる</h2>
     <p class="body-ink rise" style="--d:2">AIに文献を広く深く調べさせる。</p>
     <div class="cols gap">
-      <div class="step"><h3>すでに分かっていること</h3></div>
-      <div class="step"><h3 class="accent" style="border-color:var(--accent)">まだ分かっていないこと</h3></div>
+      <div class="step"><h3>すでに分かっていること</h3><p class="body-ink">既報の全体像を日本語で整理</p></div>
+      <div class="step"><h3 class="accent" style="border-color:var(--accent)">まだ分かっていないこと</h3><p class="body-ink">未解決の課題を洗い出す</p></div>
     </div>
-    <p class="body-ink gap step">読むべき論文を選びやすくなり、<em>やるべきことがはっきりする</em>。</p>
+    <p class="body-ink gap step">読むべき論文を選びやすくなり、<em>次に調べるべきことがはっきりする</em>。</p>
   </section>
 
   <section class="slide">
@@ -282,7 +288,7 @@
           <p class="body-ink" data-at="1">入れた資料だけを元に答える。</p>
           <p class="body-ink" data-at="2">答えには<em>番号</em>が付いている。</p>
           <p class="body-ink" data-at="3">番号を押すと<br><em>ガイドラインの元の文章</em>が開く。</p>
-          <p class="body-ink" data-at="4-">医学的な知識の確認には<br><span class="nw"><img class="ico-in" src="img/icon_openevidence.png" alt="">OpenEvidence</span> も。<br>出典付き。英語の文献が中心。</p>
+          <p class="body-ink" data-at="4-">医学的な知識の確認には<br>別の道具も。<br><span class="nw"><img class="ico-in" src="img/icon_openevidence.png" alt="">OpenEvidence</span><br>出典付き。英語の文献が中心。</p>
         </div>
       </div>
       <div class="shot swap">
@@ -290,7 +296,7 @@
         <div data-at="3-"><img src="img/notebooklm_source.png" alt="番号を押して元の文章が開いた画面"></div>
       </div>
     </div>
-    <p class="note">Gemini Notebook の実際の画面。入れた資料：Raghu G, et al. Am J Respir Crit Care Med 2018;198:e44 ほか</p>
+    <p class="note">Gemini Notebook の実際の画面。入れた資料：Raghu G, et al. Am J Respir Crit Care Med 2018;198:e44–e68 ほか</p>
   </section>
 
   <!-- ===== 場面4　解析する ===== -->
@@ -299,7 +305,7 @@
     <h2 class="rise" style="--d:1">解析する</h2>
     <p class="ask rise" style="--d:2">なぜ下葉の背側に線維化が多いのか</p>
     <p class="body-ink step">呼吸で大きく動く場所。<br>細胞の<em>「伸び」を感じる分子</em>が関わっているのでは。</p>
-    <p class="flow sm gap step"><span>公開されている間質性肺炎の肺の<br>単一細胞RNA解析のデータ</span><i>→</i><span style="white-space:nowrap">その分子がどの細胞に<br>出ているか</span></p>
+    <p class="flow sm gap step"><span>公開されている間質性肺炎の<br>単一細胞RNA解析データ</span><i>→</i><span style="white-space:nowrap">その分子がどの細胞に<br>発現しているかを探索</span></p>
     <p class="body-ink gap step">解析の知識がない状態からAIに聞きながら始められた。</p>
   </section>
 
@@ -318,11 +324,11 @@
     <div class="cols gap">
       <div class="step">
         <h3>DPCの病名</h3>
-        <p class="body-ink">一律に拾える。<br>ただ、実際の病名と<br>ずれることが多い</p>
+        <p class="body-ink">一律に拾える。<br>ただ、実際の病名と<br>ずれることが多い。</p>
       </div>
       <div class="step">
         <h3 class="accent" style="border-color:var(--accent)">退院サマリ</h3>
-        <p class="body-ink">病名、既往歴、治療内容。<br>主治医が、文章で書いている</p>
+        <p class="body-ink">病名、既往歴、治療内容。<br>主治医が文章で書いている。</p>
       </div>
     </div>
   </section>
@@ -332,17 +338,17 @@
     <h2 class="rise" style="--d:1">言葉で検索するだけではうまくいかない</h2>
     <ol class="list rise" style="--d:2">
       <li><span>略称や治験名で書かれている<small>Pembro と書いたり、KEYNOTE と書いたり。Durva と書いたり、PACIFIC と書いたり</small></span></li>
-      <li><span>別の言葉まで拾う<small>「ニボ」で検索すると鏡面像の「ニボー」も</small></span></li>
-      <li><span>否定の文も数える<small>「間質性肺炎はなかった」</small></span></li>
+      <li><span>別の言葉まで拾う<small>「ニボ（ニボルマブ）」で検索すると鏡面像の「ニボー」も</small></span></li>
+      <li><span>否定の記載まで拾う<small>「間質性肺炎はなかった」</small></span></li>
     </ol>
   </section>
 
   <section class="slide">
     <p class="kicker rise">私の使い方　3　　患者データベースを作る</p>
-    <h2 class="rise" style="--d:1">AIを使った情報収集アプリを作る</h2>
+    <h2 class="rise" style="--d:1">カルテから抜き出すアプリを作る</h2>
     <ol class="list">
-      <li class="step"><span>Claude に日本語で頼む<small>何を作りたいか、どこが違うかを伝える</small></span></li>
-      <li class="step"><span>抽出の処理は院内のオフラインのMacで実行<small>ローカルLLM</small></span></li>
+      <li class="step"><span>アプリの開発：Claude に日本語で頼む<small>何を作りたいか、どこが違うかを伝える</small></span></li>
+      <li class="step"><span>カルテの読み取り：院内のオフラインMacで実行<small>外部に通信しないAI（ローカルLLM）</small></span></li>
     </ol>
   </section>
 
@@ -351,21 +357,21 @@
     <h2 class="rise" style="--d:1">自由記載の退院サマリから自動で抜き出す</h2>
     <div class="swap ex">
       <div data-at="0-1">
-        <div class="swap cap-row"><p class="cap" data-at="0">退院サマリの記載（架空の例）</p><p class="cap accent" data-at="1">AIが、抜き出すところを見つける</p></div>
+        <div class="swap cap-row"><p class="cap" data-at="0">退院サマリの記載（架空の例）</p><p class="cap accent" data-at="1">AIが抜き出すところを見つける</p></div>
         <p class="ex-long">【主訴】健診異常<br>
-【現病歴】2026年10月、健診の胸部X線で右上肺野の結節影を指摘され、当科を紹介受診。胸部CTで右上葉に32mmの結節と縦隔リンパ節の腫大を認めた。11月に気管支鏡検査を行い、<span data-morph="dx" data-hl="1-">肺腺癌</span>と診断。PET-CTと頭部MRIで左副腎に転移を認め、<span data-morph="st" data-hl="1-" style="transition-delay:.35s">cT2aN2M1b stage IVA</span> と判断した。PD-L1 TPS 60%、ドライバー遺伝子変異は陰性。治療導入の目的で入院となった。<br>
+【現病歴】2026年10月、健診の胸部X線で右上肺野の結節影を指摘され、当科を紹介受診。胸部CTで右上葉に32mmの結節と縦隔リンパ節の腫大を認めた。11月に気管支鏡検査を行い、<span data-morph="dx" data-hl="1-">肺腺癌</span>と診断。PET-CTと頭部MRIで左副腎に転移を認め、<span data-morph="st" data-hl="1-" style="transition-delay:.35s">cT2aN2aM1b stage IVA</span> と判断した。PD-L1 TPS 60%、ドライバー遺伝子変異は陰性。治療導入の目的で入院となった。<br>
 【既往歴】<span data-morph="pm" data-hl="1-" style="transition-delay:.7s">高血圧、2型糖尿病</span>　【家族歴】父：胃癌　【生活歴】喫煙 20本/日×40年<br>
-【入院後経過】2026年12月4日入院。12月5日より <span data-morph="tx" data-hl="1-" style="transition-delay:1.05s">CBDCA+PEM+Pembro</span> を開始した。Grade 1 の悪心を認めたが制吐剤で軽快した。その他に明らかな有害事象はなく、12月12日に退院。次回は外来で2コース目を予定。</p>
+【入院後経過】2026年12月4日入院。12月5日より <span data-morph="tx" data-hl="1-" style="transition-delay:1.05s">CBDCA+PEM+Pembro</span> を開始した。Grade 1 の悪心を認めたが制吐剤で軽快した。その他に明らかな有害事象は認めていない。</p>
       </div>
       <div data-at="2-">
         <p class="cap">データベース（架空の例）</p>
         <div class="ex-t">
-          <h3>病名</h3><h3>病期</h3><h3>既往歴</h3><h3>治療（記載のまま）</h3><h3 class="accent" data-at="4-">辞書で統一</h3>
-          <p><span data-morph="dx">肺腺癌</span></p><p><span data-morph="st">cT2aN2M1b stage IVA</span></p><p><span data-morph="pm">高血圧、2型糖尿病</span></p><p><span data-morph="tx">CBDCA+PEM+Pembro</span></p><p class="accent" data-at="4-">ペムブロリズマブ</p>
-          <p data-at="3-">肺扁平上皮癌</p><p data-at="3-">cT2bN0M1c stage IVB</p><p data-at="3-">COPD</p><p data-at="3-">キイトルーダ</p><p class="accent" data-at="4-" style="--delay:.2s">ペムブロリズマブ</p>
-          <p data-at="3-" style="--delay:.25s">肺腺癌</p><p data-at="3-" style="--delay:.25s">cT2bN2M0 stage IIIA</p><p data-at="3-" style="--delay:.25s">脂質異常症</p><p data-at="3-" style="--delay:.25s">KN671</p><p class="accent" data-at="4-" style="--delay:.4s">ペムブロリズマブ</p>
+          <h3>病名</h3><h3>病期</h3><h3>既往歴</h3><h3>治療（記載のまま）</h3><h3 class="accent" data-at="4-">統一した薬剤名</h3>
+          <p><span data-morph="dx">肺腺癌</span></p><p><span data-morph="st">cT2aN2aM1b stage IVA</span></p><p><span data-morph="pm">高血圧、2型糖尿病</span></p><p><span data-morph="tx">CBDCA+PEM+Pembro</span></p><p class="accent" data-at="4-">ペムブロリズマブ</p>
+          <p data-at="3-">肺扁平上皮癌</p><p data-at="3-">cT2bN0M1c1 stage IVB</p><p data-at="3-">COPD</p><p data-at="3-">キイトルーダ</p><p class="accent" data-at="4-" style="--delay:.2s">ペムブロリズマブ</p>
+          <p data-at="3-" style="--delay:.25s">肺腺癌</p><p data-at="3-" style="--delay:.25s">cT2bN2aM0 stage IIIA</p><p data-at="3-" style="--delay:.25s">脂質異常症</p><p data-at="3-" style="--delay:.25s">KN671</p><p class="accent" data-at="4-" style="--delay:.4s">投与記録を確認</p>
         </div>
-        <p class="body-ink" data-at="5-" style="margin-top:34px">「ICIを使った患者さんは？」に<em>すぐ答えられる形</em>へ。</p>
+        <p class="body-ink" data-at="5-" style="margin-top:34px">「ICIを使った患者さんは？」の<em>候補をすぐ探せる形</em>へ。</p>
       </div>
     </div>
   </section>
@@ -373,19 +379,19 @@
   <section class="slide">
     <p class="kicker rise">私の使い方　3　　患者データベースを作る</p>
     <h2 class="rise" style="--d:1">しかしAIは間違える</h2>
-    <p class="cap">外来コメントから病名を取り込む試作で</p>
+    <p class="cap">外来の短いメモから病名を取り込む試作で</p>
     <div class="pair lab"><div><p class="cap">カルテの記載</p><span>「血痰」</span></div><i>→</i><div><p class="cap">AIが付けた病名</p><span class="accent">肺癌</span></div></div>
-    <p class="body-ink gap step">書いていないことを<em>「忖度」して足す</em>。（約3割に発生）</p>
-    <p class="body-ink step">規則どおりに動くプログラムは間違えない。<em>推測して答えるAIは間違える</em>。</p>
+    <p class="body-ink gap step">書いていないことを<em>「忖度」して足す</em>（試作では約3割に発生）。</p>
+    <p class="body-ink step">従来のプログラムは規則どおりにしか動かない。<br><em>推測して答えるAIは柔軟なぶん間違える</em>。</p>
   </section>
 
   <section class="slide">
     <p class="kicker rise">私の使い方　3　　患者データベースを作る</p>
     <h2 class="rise" style="--d:1">多めに拾って最後は人が確かめる</h2>
     <ol class="list">
-      <li class="step"><span>拾い漏れより拾いすぎを選ぶ<small>スクリーニング検査と同じ。除くのは後からできる</small></span></li>
-      <li class="step"><span>拾った言葉が本文にあるかを照合する<small>AIで作ったプログラムが機械的に確かめる</small></span></li>
-      <li class="step"><span>実際に使うときは元の記載を一件ずつ確かめる<small>人がまとめたデータベースでも同じ</small></span></li>
+      <li class="step"><span>拾い漏れより拾いすぎを選ぶ<small>スクリーニング検査と同じ。候補として広めに拾い、除くのは後から</small></span></li>
+      <li class="step"><span>本文に根拠となる記載があるか照合する<small>AIで作ったプログラムが機械的に確かめる</small></span></li>
+      <li class="step"><span>実際に使うときは絞られた候補の元の記載を確かめる<small>すべてを読む手間を減らし、最後は人が確かめる</small></span></li>
     </ol>
   </section>
 
@@ -396,7 +402,7 @@
     <div class="four">
       <div data-at="1-"><h3>日々の仕事</h3><ul><li>スライドの下書き</li><li>各種書類の下書き</li><li>広報の文章</li><li>この講演の準備</li></ul></div>
       <div data-at="2-"><h3>診療データ</h3><ul><li>患者データベース</li><li>病理レポートの構造化</li></ul></div>
-      <div data-at="3-"><h3>基礎研究</h3><ul><li>既報の整理</li><li>公開データの解析</li><li>実験画像の判定<br>（無作為化、面積測定）</li></ul></div>
+      <div data-at="3-"><h3>基礎研究</h3><ul><li>既報の整理</li><li>公開データの解析</li><li>実験画像の判定<br>（盲検化、面積測定）</li></ul></div>
       <div data-at="4-"><h3>臨床研究</h3><ul><li>研究計画の相談</li><li>生存解析</li><li>ポスターと抄録</li></ul></div>
     </div>
     <p class="body-ink gap" data-at="5-">手を動かす部分をAIに任せられる。<em>こなせる仕事の量が増えた</em>。</p>
@@ -405,9 +411,9 @@
   <!-- ===== 場面7　気をつけること ===== -->
   <section class="slide" data-break>
     <p class="kicker rise">気をつけること</p>
-    <h2 class="rise" style="--d:1">患者情報は入れる前に確かめる</h2>
+    <h2 class="rise" style="--d:1">患者情報はAIに入れる前に確かめる</h2>
     <ol class="list rise" style="--d:2">
-      <li><span class="accent">実際の患者データ<small>認められた環境でだけ扱う。通信や保存先も確かめる</small></span></li>
+      <li><span class="accent">実際の患者データ<small>施設が認めた環境でだけ扱う。通信や保存先も確かめる</small></span></li>
       <li><span>加工したデータ<small>氏名を消しても個人が分かることがある。施設のルールに従う</small></span></li>
       <li><span>患者情報なし<small>公開されている資料、架空のデータ。ここから始める</small></span></li>
     </ol>
@@ -423,9 +429,9 @@
         <p><b>誤技能</b><span>誤ったやり方を覚える</span></p>
         <p><b>未技能</b><span>最初から身につかない</span></p>
       </div>
-      <div data-at="1-"><p class="cap">私の考え</p><p class="say">AIに任せても<em>自分で確かめる</em>。<br>その習慣が技能を保つ。</p></div>
+      <div data-at="1-"><p class="cap">私の考え</p><p class="say">まず自分で考え、<br>AIに任せても<em>自分で確かめる</em>。</p></div>
     </div>
-    <p class="note">3つの言葉の出典：Abdulnour RE, et al. N Engl J Med 2025;393:786–797</p>
+    <p class="note" data-at="0">3つの言葉の出典：Abdulnour RE, et al. N Engl J Med 2025;393:786–797</p>
   </section>
 
   <!-- ===== 場面8　最初の一歩とまとめ ===== -->
@@ -438,7 +444,7 @@
     <p class="kicker rise">最初の一歩</p>
     <h2 class="rise" style="--d:1">まず試してみるなら</h2>
     <ol class="list">
-      <li class="step"><span><span class="nw"><img class="ico-in" src="img/icon_notebook.png" alt="">Gemini Notebook</span> に公開されているガイドラインを入れて質問する<small>答えの元の箇所を開いて確かめる</small></span></li>
+      <li class="step"><span>公開されているガイドラインを <span class="nw"><img class="ico-in" src="img/icon_notebook.png" alt="">Gemini Notebook</span> に入れて質問する<small>答えの元の箇所を開いて確かめる</small></span></li>
       <li class="step"><span>複数のAIに同じ質問をして見比べる<small>医学的な知識の確認には<span class="nw"><img class="ico-in" src="img/icon_openevidence.png" alt="">OpenEvidence</span> も</small></span></li>
     </ol>
     <p class="body-ink gap step"><em>患者情報は入れない</em>。</p>
@@ -452,14 +458,14 @@
       <div class="tl-p" data-v="20%,16.5%"><b>1999</b><span>携帯電話</span></div>
       <div class="tl-p" data-v="48%,33%"><b>2008</b><span>スマートフォン</span></div>
       <div class="tl-p ai" data-v="86%,54%"><b>2022</b><span>生成AI</span></div>
-      <div class="tl-p ai" data-at="1-" style="--delay:1.6s"><b>2026</b><span>電子カルテにも</span></div>
+      <div class="tl-p ai" data-at="1-"><b>2026</b><span>電子カルテにも</span></div>
     </div>
-    <ul class="emr" data-at="1-" style="--delay:2.1s">
+    <ul class="emr" data-at="1-" style="--delay:1.1s">
       <li>退院サマリの下書きをAIが作る</li>
       <li>診察の会話を文字にしてSOAPに整理する</li>
-      <li>次に出しそうなオーダーを候補として示す</li>
+      <li>処方や次回予約などの操作候補を表示</li>
     </ul>
-    <p class="note" data-at="1-" style="--delay:2.1s">当院で一部の医師が試用中。精度と使い勝手はまだこれから</p>
+    <p class="note" data-at="1-" style="--delay:1.1s">当院で一部の医師が試用中。精度と使い勝手はまだこれから</p>
   </section>
 
   <section class="slide" data-break>
